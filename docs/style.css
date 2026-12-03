@@ -64,7 +64,11 @@ aside h2 { margin-bottom: .6rem; }
 .feature { max-width: 43rem; }
 .feature h3 { font-size: 1.75rem; margin-bottom: .5rem; }
 footer { justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding: 1.2rem 0 2rem; border-top: 1px solid var(--line); color: var(--muted); }
-footer div { gap: 1rem; }
+footer div { gap: .25rem; }
+footer div a { display: grid; place-items: center; width: 44px; height: 44px; color: var(--muted); border-radius: .4rem; }
+footer div a:hover, footer div a:focus-visible { color: var(--accent); background: var(--tint); }
+footer div a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+footer svg { fill: currentColor; }
 .skip { position: absolute; left: -100vw; }
 .skip:focus { left: 1rem; top: .5rem; }
 @media (max-width: 720px) {
