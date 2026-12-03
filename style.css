@@ -9,11 +9,11 @@
 }
 :root.dark {
   color-scheme: dark;
-  --bg: #161d21;
-  --ink: #e9eeed;
-  --muted: #acbabb;
-  --line: #36464b;
-  --accent: #9cd6db;
+  --bg: #121213;
+  --ink: #f4f4f4;
+  --muted: #aaa9ad;
+  --line: #303032;
+  --accent: #91cee4;
   --tint: #223638;
 }
 * { box-sizing: border-box; }
@@ -70,38 +70,47 @@ footer div { gap: 1rem; }
   main { padding: 1.65rem 0; }
 }
 
-/* Profile layout and reading palette */
-:root.dark {
-  --bg: #121619;
-  --ink: #edf2f0;
-  --muted: #b0bbbf;
-  --line: #334045;
-  --accent: #99d7cc;
-  --tint: #213d3b;
-}
-body { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; line-height: 1.55; }
-header { padding-top: 3.9rem; padding-bottom: 0; border: 0; }
-.identity { letter-spacing: -.055em; }
-nav { align-items: baseline; }
-nav [aria-current] { font-size: 1.17rem; font-weight: 700; }
-main { padding-top: 2.8rem; }
-.about-layout { grid-template-columns: minmax(0,1.8fr) minmax(0,1fr); gap: 3rem; }
-.about-layout p, .highlights { color: var(--muted); }
-strong, .highlights strong { color: var(--ink); }
-.about-layout > div > section + section { margin: 2.2rem 0; }
-.highlights { font-size: .94rem; }
-figure { margin-top: 1.8rem; }
-.portrait { aspect-ratio: 8/3; }
-aside { padding-left: 1.75rem; border-left: 1px solid var(--line); }
-aside section:first-child { border: 0; margin-top: 0; padding: 0; }
-aside h2,.recent { text-transform: uppercase; letter-spacing: .065em; font-size: .8rem; }
-.recent { margin: 1.5rem 0 .7rem; color: var(--muted); }
-.calendar { width: 100%; display: block; margin: 1rem 0 .4rem; }
+
+/* Compact reading layout */
+body { max-width: 68rem; font: 1rem/1.5 ui-monospace, Menlo, Consolas, monospace; }
+header { padding: 4rem 0 0; border: 0; }
+.identity { font-size: 2.25rem; letter-spacing: -.045em; }
+.identity small { margin-top: .2rem; }
+nav { align-items: baseline; gap: 1rem; }
+nav [aria-current] { font-size: 1.42rem; font-weight: 700; text-decoration: none; }
+#theme { border: 0; font-size: 1.4rem; }
+main { padding-top: 2.55rem; }
+.about-layout { grid-template-columns: minmax(0, 1fr) 21.25rem; gap: 4rem; }
+.section-head { padding-bottom: .5rem; }
+.section-head h2 { text-transform: none; }
+#bio-switch button { padding: 0 0 .5rem; margin: 0 0 -.6rem 1rem; }
+#bio-switch [aria-pressed=true] { border-bottom: 2px solid var(--accent); border-radius: 0; background: none; color: var(--ink); }
+.about-layout p,.highlights { color: var(--muted); }
+.about-layout strong,.about-layout p a,.highlights a { color: var(--ink); font-weight: 700; }
+.about-layout p a, .highlights a, #activity a, .paper-link { text-decoration: none; }
+.about-layout a:hover { text-decoration: underline; }
+.highlight-heading { color: var(--ink); font-weight: 700; font-size: 1rem; margin-bottom: .5rem; }
+.highlights { margin-top: 0; font-size: .925rem; line-height: 1.55; }
+figure { margin-top: 2rem; }
+.portrait { aspect-ratio: 5/2; border: 1px solid var(--line); border-radius: .4rem; }
+aside { border-left: 1px solid var(--line); padding-left: 2rem; }
+aside section:first-child { border: 0; margin: 0; padding: 0; }
+aside h2,.recent { text-transform: uppercase; font-size: .8rem; letter-spacing: .045em; }
+.calendar { display: block; width: 100%; margin: 1rem 0 .5rem; }
+.recent { margin: 1.25rem 0 .65rem; font-weight: 500; color: var(--muted); }
+#activity a,.paper-link { font-size: .95rem; color: var(--ink); overflow-wrap: anywhere; }
 #activity > div + div { margin-top: .8rem; }
-#activity a, .paper-link { overflow-wrap: anywhere; }
-aside footer { margin-top: 1.6rem; align-items: flex-start; flex-direction: column; }
-@media(max-width:720px) {
+aside footer { flex-direction: column; align-items: flex-start; margin-top: 1.6rem; }
+aside footer > span { background: var(--tint); color: var(--accent); border-radius: 1rem; padding: .18rem .65rem; }
+@media(max-width: 850px) {
+  .about-layout { grid-template-columns: minmax(0, 1fr) 16rem; gap: 2rem; }
+  aside { padding-left: 1.25rem; }
+}
+@media(max-width: 720px) {
   header { padding-top: 1.7rem; }
+  .identity { font-size: 1.9rem; }
+  nav [aria-current] { font-size: 1.1rem; }
+  main { padding-top: 1.65rem; }
   .about-layout { grid-template-columns: 1fr; }
   aside { border-left: 0; border-top: 1px solid var(--line); padding: 1.5rem 0 0; }
   .calendar { max-width: 22rem; }

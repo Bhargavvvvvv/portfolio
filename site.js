@@ -2,6 +2,7 @@ const theme = document.querySelector('#theme');
 function setTheme(dark) {
   document.documentElement.classList.toggle('dark', dark);
   theme.setAttribute('aria-pressed', String(dark));
+  theme.textContent = dark ? '☾' : '☼';
 }
 let preference;
 try { preference = localStorage.getItem('theme'); } catch {}
