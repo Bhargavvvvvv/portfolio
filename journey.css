@@ -1,0 +1,73 @@
+.journey-title h1 { font: inherit; margin: 0; }
+.timeline {
+  --branch: 2.5rem;
+  position: relative;
+  list-style: none;
+  margin: 1.8rem auto 2.5rem;
+  padding: 1.5rem 0;
+  max-width: 57rem;
+}
+.timeline::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 2px;
+  background: var(--line);
+  transform: translateX(-50%);
+}
+.milestone {
+  --marker: #226b91;
+  position: relative;
+  width: 50%;
+  margin-left: 50%;
+  padding: 1rem 0 1.4rem calc(var(--branch) + 1rem);
+}
+.milestone:nth-child(even) {
+  margin-left: 0;
+  padding: 1rem calc(var(--branch) + 1rem) 1.4rem 0;
+  text-align: right;
+}
+.milestone::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .6rem;
+  width: var(--branch);
+  height: 2rem;
+  border: solid var(--marker);
+  border-width: 0 0 2px 2px;
+  border-bottom-left-radius: 95% 85%;
+}
+.milestone::after {
+  content: "";
+  position: absolute;
+  top: .35rem;
+  left: -.32rem;
+  width: .64rem;
+  height: .64rem;
+  border: 2px solid var(--marker);
+  border-radius: 50%;
+  background: var(--bg);
+}
+.milestone:nth-child(even)::before { left: auto; right: 0; transform: scaleX(-1); }
+.milestone:nth-child(even)::after { left: auto; right: -.32rem; }
+.milestone:nth-child(3n+2) { --marker: #13786d; }
+.milestone:nth-child(3n) { --marker: #864980; }
+.dark .milestone { --marker: #72c7ec; }
+.dark .milestone:nth-child(3n+2) { --marker: #64d6bf; }
+.dark .milestone:nth-child(3n) { --marker: #d49acf; }
+.milestone-date { font-size: .85rem; margin: 0 0 .25rem; color: var(--muted); }
+.milestone h2 { font-family: inherit; font-size: 1.1rem; font-weight: 650; line-height: 1.35; letter-spacing: 0; margin: 0; color: var(--marker); }
+.organization { margin: .25rem 0; color: var(--muted); }
+.milestone summary { display: list-item; width: fit-content; font-size: .82rem; cursor: pointer; color: var(--muted); }
+.milestone:nth-child(even) summary { margin-left: auto; }
+.milestone details p { margin: .5rem 0 0; font-size: .94rem; }
+.campus { max-width: 42rem; margin: auto; padding-top: 1.2rem; border-top: 1px solid var(--line); }
+@media (max-width: 680px) {
+  .timeline { --branch: 1.3rem; margin-top: .6rem; margin-left: .45rem; }
+  .timeline::before { left: 0; }
+  .milestone,.milestone:nth-child(even) { width: 100%; margin-left: 0; padding: .8rem 0 1rem calc(var(--branch) + .8rem); text-align: left; }
+  .milestone:nth-child(even)::before { right: auto; left: 0; transform: none; }
+  .milestone:nth-child(even)::after { right: auto; left: -.32rem; }
+  .milestone:nth-child(even) summary { margin-left: 0; }
+}
