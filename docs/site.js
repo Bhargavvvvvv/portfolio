@@ -34,30 +34,3 @@ function updateClock() {
 }
 updateClock();
 setInterval(updateClock, 30000);
-
-async function showActivity() {
-  const panel = document.querySelector('#activity');
-  if (!panel) return;
-  try {
-    const response = await fetch('https://api.github.com/users/Bhargavvvvvv/repos?sort=pushed&per_page=3');
-    if (!response.ok) return;
-    const repos = await response.json();
-    const items = document.createDocumentFragment();
-    for (const repo of repos) {
-      const item = document.createElement('div');
-      const link = document.createElement('a');
-      link.href = 'https://github.com/Bhargavvvvvv/' + encodeURIComponent(repo.name);
-      link.textContent = repo.name;
-      const date = document.createElement('small');
-      date.textContent = 'Last push · ' + new Date(repo.pushed_at).toLocaleDateString('en-GB', {
-        day: 'numeric', month: 'short', year: 'numeric'
-      });
-      item.append(link, date);
-      items.append(item);
-    }
-    if (items.childElementCount) panel.replaceChildren(items);
-  } catch {
-    // The static profile link also works when the public API is unavailable.
-  }
-}
-showActivity();
