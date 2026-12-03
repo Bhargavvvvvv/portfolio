@@ -1,0 +1,49 @@
+name: Portfolio availability
+on:
+  schedule:
+    - cron: '13,43 * * * *'
+  workflow_dispatch:
+    inputs:
+      drill:
+        description: 'Test alert delivery against a deliberately missing page'
+        type: boolean
+        default: false
+permissions:
+  issues: write
+concurrency: portfolio-availability
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Probe public pages
+        id: probe
+        env:
+          DRILL: ${{ inputs.drill }}
+        run: |
+          set -euo pipefail
+          pages=(index builds writings journey privacy)
+          if [[ "$DRILL" == true ]]; then pages+=(availability-drill-missing); fi
+          for page in "${pages[@]}"; do
+            curl -fsSL --max-time 15 --retry 2 "https://bhargavvvvvv.github.io/portfolio/$page.html" -o "$RUNNER_TEMP/page.html"
+            grep -Fq 'id="content"' "$RUNNER_TEMP/page.html"
+            grep -Fq "<title>${page/index/about} · bhargav joshi</title>" "$RUNNER_TEMP/page.html"
+          done
+      - name: Notify portfolio owner
+        if: failure() && steps.probe.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRILL: ${{ inputs.drill }}
+        run: |
+          set -euo pipefail
+          title="Portfolio availability alert"
+          body="At least one public route failed the availability check."
+          if [[ "$DRILL" == true ]]; then
+            title="Portfolio availability alert (delivery test)"
+            body="This is a delivery test. The monitor requested an intentionally missing page."
+          fi
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --json title,number --jq ".[] | select(.title == \"$title\") | .number" | head -1)
+          if [[ -z "$existing" ]]; then
+            printf '%s\n\n%s/%s/actions/runs/%s\n' "$body" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > "$RUNNER_TEMP/alert.md"
+            gh issue create --repo "$GITHUB_REPOSITORY" --assignee "$GITHUB_REPOSITORY_OWNER" --title "$title" --body-file "$RUNNER_TEMP/alert.md"
+          fi
