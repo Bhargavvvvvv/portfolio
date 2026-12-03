@@ -1,0 +1,10 @@
+{
+  "name": "portfolio-checks",
+  "private": true,
+  "scripts": {
+    "check": "node checks/preview.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.2"
+  }
+}
