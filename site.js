@@ -11,16 +11,47 @@ theme.addEventListener('click', () => {
   setTheme(dark);
   try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch {}
 });
-const links = [...document.querySelectorAll('nav a')];
-function highlightSection() {
-  let current = links[0];
-  for (const link of links) {
-    if (document.querySelector(link.hash).getBoundingClientRect().top <= innerHeight * 0.35) current = link;
-  }
-  for (const link of links) {
-    if (link === current) link.setAttribute('aria-current', 'location');
-    else link.removeAttribute('aria-current');
+const bioSwitch = document.querySelector('#bio-switch');
+if (bioSwitch) {
+  bioSwitch.hidden = false;
+  bioSwitch.addEventListener('click', event => {
+    const choice = event.target.closest('[data-length]');
+    if (!choice) return;
+    for (const button of bioSwitch.querySelectorAll('button')) {
+      const selected = button === choice;
+      document.getElementById(button.dataset.length).hidden = !selected;
+      button.setAttribute('aria-pressed', String(selected));
+    }
+  });
+}
+
+const formatter = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Stockholm', hour: '2-digit', minute: '2-digit'
+});
+function updateClock() {
+  document.querySelector('#local-time').textContent = formatter.format(new Date());
+}
+updateClock();
+setInterval(updateClock, 30000);
+
+async function showActivity() {
+  const panel = document.querySelector('#activity');
+  if (!panel) return;
+  try {
+    const response = await fetch('https://api.github.com/users/Bhargavvvvvv/repos?sort=pushed&per_page=1');
+    if (!response.ok) return;
+    const [repo] = await response.json();
+    if (!repo?.pushed_at) return;
+    const link = document.createElement('a');
+    link.href = 'https://github.com/Bhargavvvvvv/' + encodeURIComponent(repo.name);
+    link.textContent = repo.name;
+    const date = document.createElement('small');
+    date.textContent = 'Last push · ' + new Date(repo.pushed_at).toLocaleDateString('en-GB', {
+      day: 'numeric', month: 'short', year: 'numeric'
+    });
+    panel.replaceChildren(link, date);
+  } catch {
+    // The static profile link also works when the public API is unavailable.
   }
 }
-highlightSection();
-addEventListener('scroll', highlightSection, { passive: true });
+showActivity();
