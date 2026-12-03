@@ -7,14 +7,14 @@ import { chromium } from 'playwright-core';
 const routes = ['index','builds','writings','journey','privacy'];
 const inventory = [
   ...routes.map(name => name + '.html'), '.nojekyll', 'site.js', 'style.css',
-  'journey.css', 'assets/activity.svg', 'assets/footer-icons.svg', 'assets/portrait-placeholder.svg', 'assets/Resume_Bhargav.pdf'
+  'journey.css', 'assets/activity.svg', 'assets/footer-icons.svg', 'assets/favicon.png', 'assets/portrait-placeholder.svg', 'assets/Resume_Bhargav.pdf'
 ];
 const files = await readdir('docs', { recursive: true, withFileTypes: true });
 assert.deepEqual(files.filter(f => !f.isDirectory()).map(f =>
   ((f.parentPath ?? f.path) + '/' + f.name).replace(/^docs\//, '')
 ).sort(), [...inventory].sort(), 'unexpected Pages artifact contents');
 
-const mime = { html: 'text/html', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', pdf: 'application/pdf' };
+const mime = { html: 'text/html', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', png: 'image/png', pdf: 'application/pdf' };
 const server = createServer(async (req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname;
   const name = path.replace(/^\/portfolio\//, '') || 'index.html';
