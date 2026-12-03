@@ -69,3 +69,40 @@ footer div { gap: 1rem; }
   .row { gap: .25rem; }
   main { padding: 1.65rem 0; }
 }
+
+/* Profile layout and reading palette */
+:root.dark {
+  --bg: #121619;
+  --ink: #edf2f0;
+  --muted: #b0bbbf;
+  --line: #334045;
+  --accent: #99d7cc;
+  --tint: #213d3b;
+}
+body { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; line-height: 1.55; }
+header { padding-top: 3.9rem; padding-bottom: 0; border: 0; }
+.identity { letter-spacing: -.055em; }
+nav { align-items: baseline; }
+nav [aria-current] { font-size: 1.17rem; font-weight: 700; }
+main { padding-top: 2.8rem; }
+.about-layout { grid-template-columns: minmax(0,1.8fr) minmax(0,1fr); gap: 3rem; }
+.about-layout p, .highlights { color: var(--muted); }
+strong, .highlights strong { color: var(--ink); }
+.about-layout > div > section + section { margin: 2.2rem 0; }
+.highlights { font-size: .94rem; }
+figure { margin-top: 1.8rem; }
+.portrait { aspect-ratio: 8/3; }
+aside { padding-left: 1.75rem; border-left: 1px solid var(--line); }
+aside section:first-child { border: 0; margin-top: 0; padding: 0; }
+aside h2,.recent { text-transform: uppercase; letter-spacing: .065em; font-size: .8rem; }
+.recent { margin: 1.5rem 0 .7rem; color: var(--muted); }
+.calendar { width: 100%; display: block; margin: 1rem 0 .4rem; }
+#activity > div + div { margin-top: .8rem; }
+#activity a, .paper-link { overflow-wrap: anywhere; }
+aside footer { margin-top: 1.6rem; align-items: flex-start; flex-direction: column; }
+@media(max-width:720px) {
+  header { padding-top: 1.7rem; }
+  .about-layout { grid-template-columns: 1fr; }
+  aside { border-left: 0; border-top: 1px solid var(--line); padding: 1.5rem 0 0; }
+  .calendar { max-width: 22rem; }
+}
