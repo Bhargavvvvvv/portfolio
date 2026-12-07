@@ -6,7 +6,7 @@ import { chromium } from 'playwright-core';
 
 const routes = ['index','builds','writings','journey','privacy'];
 const inventory = [
-  ...routes.map(name => name + '.html'), '.nojekyll', 'site.js', 'style.css',
+  ...routes.map(name => name + '.html'), '.nojekyll', 'CNAME', 'site.js', 'style.css',
   'journey.css', 'assets/activity.svg', 'assets/footer-icons.svg', 'assets/dopamigo.png', 'assets/favicon.png', 'assets/portrait-placeholder.svg', 'assets/Resume_Bhargav.pdf'
 ];
 const files = await readdir('docs', { recursive: true, withFileTypes: true });
