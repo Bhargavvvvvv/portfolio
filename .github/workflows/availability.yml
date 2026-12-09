@@ -22,12 +22,15 @@ jobs:
           DRILL: ${{ inputs.drill }}
         run: |
           set -euo pipefail
-          pages=(index builds writings journey privacy)
+          pages=('' builds/ writings/ writings/cryptocurrency-price-analysis/ journey/ privacy/)
           if [[ "$DRILL" == true ]]; then pages+=(availability-drill-missing); fi
           for page in "${pages[@]}"; do
-            curl -fsSL --max-time 15 --retry 2 "https://bhargav-joshi.is-a.dev/$page.html" -o "$RUNNER_TEMP/page.html"
+            curl -fsSL --max-time 15 --retry 2 "https://bhargav-joshi.is-a.dev/$page" -o "$RUNNER_TEMP/page.html"
             grep -Fq 'id="content"' "$RUNNER_TEMP/page.html"
-            grep -Fq "<title>${page/index/about} · bhargav joshi</title>" "$RUNNER_TEMP/page.html"
+            title=${page%/}
+            title=${title##*/}
+            title=${title//-/ }
+            grep -Fq "<title>${title:-about} · bhargav joshi</title>" "$RUNNER_TEMP/page.html"
           done
       - name: Notify portfolio owner
         if: failure() && steps.probe.outcome == 'failure'
