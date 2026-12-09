@@ -14,7 +14,7 @@ Add your photograph to `docs/assets/`, then change the portrait image's `src` in
 
 For GitHub Pages, select **Settings → Pages → Source → GitHub Actions**. For Vercel, import this repository as **Other** with no build step and `docs` as the output directory.
 
-The Pages workflow refreshes the GitHub contribution calendar and three most recently pushed public repositories on pushes to main and hourly. To refresh the local preview, run `python3 scripts/sync_activity.py`. A failed refresh leaves the previous deployment online.
+The Pages workflow refreshes the GitHub contribution calendar and latest activity by Bhargav in three distinct public repositories (including pushes, merges, and branch changes) on pushes to main and hourly. The homepage calculates relative times from GitHub’s UTC timestamps while it is open. To refresh the local preview, run `python3 scripts/sync_activity.py`. A failed refresh leaves the previous deployment online.
 
 ## Release checks and availability
 

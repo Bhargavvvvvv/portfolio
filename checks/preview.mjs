@@ -70,8 +70,14 @@ try {
         await page.locator('summary').first().click();
         assert(await page.locator('details[open] p').first().isVisible());
       }
-      for (const href of await page.locator('a').evaluateAll(links => links.map(a => a.href))) {
+      const links = await page.locator('a[href]').evaluateAll(anchors => anchors.map(a => ({
+        href: a.href, target: a.target, noopener: a.relList.contains('noopener')
+      })));
+      for (const { href, target: tab, noopener } of links) {
         const url = new URL(href);
+        const opensTab = (url.protocol === 'https:' && !href.startsWith(base)) || url.pathname.endsWith('.pdf');
+        assert.equal(tab, opensTab ? '_blank' : '', 'unexpected link target: ' + href);
+        if (opensTab) assert(noopener, 'missing noopener: ' + href);
         if (url.protocol === 'mailto:') { assert.match(url.pathname, /^.+@.+\..+$/); continue; }
         if (!href.startsWith(base)) {
           assert.equal(url.protocol, 'https:');
