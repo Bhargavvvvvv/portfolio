@@ -43,3 +43,19 @@ if (clock) {
   updateClock();
   setInterval(updateClock, 30000);
 }
+
+const activityTimes = document.querySelectorAll('#activity time[datetime]');
+if (activityTimes.length) {
+  function updateActivityAges() {
+    const now = Date.now();
+    for (const time of activityTimes) {
+      const minutes = Math.max(0, Math.floor((now - Date.parse(time.dateTime)) / 60000));
+      if (minutes >= 1440) time.textContent = Math.floor(minutes / 1440) + 'd ago';
+      else if (minutes >= 60) time.textContent = Math.floor(minutes / 60) + 'h ago';
+      else time.textContent = minutes ? minutes + 'm ago' : 'just now';
+    }
+  }
+  for (const time of activityTimes) time.title = time.textContent;
+  updateActivityAges();
+  setInterval(updateActivityAges, 60000);
+}
