@@ -17,7 +17,7 @@ const inventory = [
   'assets/vapor.webp', 'assets/express.webp', 'assets/meadow.webp', 'assets/cosmos.webp', 'assets/vessels.webp', 'assets/sprites.svg',
   'assets/type/geist.woff2', 'assets/type/pixel.woff2', 'assets/type/LICENSE.txt', 'assets/type/geist.txt',
   'assets/type/spectral-medium.woff2', 'assets/type/spectral-license.txt',
-  'journey.css', 'assets/landmarks.svg', 'assets/activity.svg', 'assets/footer-icons.svg', 'assets/dopamigo.png', 'assets/syncognito.svg', 'assets/favicon.png', 'assets/locomotive.svg', 'assets/portrait-placeholder.svg', 'assets/Resume_Bhargav.pdf'
+  'journey.css', 'assets/landmarks.svg', 'assets/activity.svg', 'assets/footer-icons.svg', 'assets/dopamigo.png', 'assets/syncognito.svg', 'assets/favicon.png', 'assets/locomotive.svg', 'assets/golden-fan.svg', 'assets/portrait-placeholder.svg', 'assets/Resume_Bhargav.pdf'
 ];
 const files = await readdir('docs', { recursive: true, withFileTypes: true });
 assert.deepEqual(files.filter(f => !f.isDirectory()).map(f =>
@@ -230,9 +230,13 @@ try {
       assert.equal(await page.title(), (titles[route] ?? route.slice(0, -1)) + ' · bhargav joshi');
       assert(await page.locator('main#content').isVisible());
       assert(await page.locator('.signature svg').isVisible());
+      const character = page.locator('.home-link svg');
+      assert.equal(await character.locator('use').evaluate(el => new URL(el.href.baseVal, el.baseURI).href),
+        base + 'assets/sprites.svg#bhargav');
+      assert(await character.evaluate(svg => svg.getBBox().width > 0), 'the header character did not render');
       // Full Chrome loads tab icons separately from document images.
       const icon = page.locator('link[rel=icon]');
-      assert.equal(await icon.evaluate(link => link.href), base + 'assets/locomotive.svg');
+      assert.equal(await icon.evaluate(link => link.href), base + 'assets/golden-fan.svg');
       await icon.evaluate(async link => {
         const image = new Image();
         image.src = link.href;
