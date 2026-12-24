@@ -13,8 +13,8 @@ const titles = { '': 'about', [paper]: 'cryptocurrency price analysis' };
 const projects = {
   syncognito: ['listen'],
   'pre-ai': ['spark'],
-  paperpal: ['turn-sheet'],
   dopamigo: ['blink'],
+  paperpal: ['turn-sheet'],
   'support-pack': ['open-folder', 'peek']
 };
 const fileForPath = path => !path || path.endsWith('/') ? path + 'index.html' : path;
@@ -230,15 +230,28 @@ async function checkPortrait(character, reducedMotion) {
     [['open'], ['half'], ['closed'], ['half'], ['open']]);
 }
 async function checkProjectIcons(page, reducedMotion) {
+  const experience = page.locator('.experience');
+  assert.deepEqual(await experience.locator('li a').evaluateAll(links => links.map(a => a.hash)),
+    ['#siwi', '#society', '#infosys', '#merkle']);
+  const jobs = await experience.boundingBox();
+  const samples = await page.locator('.highlights').boundingBox();
+  assert(jobs.y + jobs.height < samples.y, 'experience should appear before the project previews');
+  assert(await page.locator('.profile h1').evaluate(el =>
+    getComputedStyle(el).fontFamily.startsWith('Pixel') && document.fonts.check('40px Pixel')));
+  assert.deepEqual(await page.locator('.highlights a').evaluateAll(links => links.map(a => a.hash)),
+    ['#syncognito', '#pre-ai', '#dopamigo']);
+  assert(await page.locator('.sample').evaluateAll(previews => previews.length === 3 &&
+    previews.every(el => el.clientHeight > 0 && el.scrollHeight <= el.clientHeight + 1)));
   const rows = page.locator('.work a');
   const ids = await rows.evaluateAll(links => links.map(a => a.hash.slice(1)));
   assert.deepEqual(ids, Object.keys(projects));
   for (const [i, id] of ids.entries()) {
     const row = rows.nth(i);
-    assert(await row.locator('svg').first().evaluate(svg => svg.querySelector('use').getBBox().width > 0),
+    const icon = row.locator('.project-name svg').first();
+    assert(await icon.evaluate(svg => svg.querySelector('use').getBBox().width > 0),
       id + ' is missing its project icon');
     await row.hover();
-    const names = await row.locator('svg').first().evaluate(svg =>
+    const names = await icon.evaluate(svg =>
       svg.getAnimations({subtree:true}).map(a => a.animationName).sort());
     assert.deepEqual(names, reducedMotion === 'reduce' ? [] : projects[id]);
   }
@@ -466,7 +479,7 @@ try {
   // Follow the same links a reader uses, including history traversal and old bookmarks.
   // Let each destination finish its favicon request before leaving the page.
   await page.goto(base, { waitUntil: 'networkidle' });
-  await page.getByRole('link', { name: 'SIWI', exact: true }).click();
+  await page.locator('.experience a[href$="#siwi"]').click();
   await page.waitForURL(base + 'journey/#siwi', { waitUntil: 'networkidle' });
   assert(await page.locator('#siwi details[open] p').isVisible());
   await page.locator('#paper a').click();
