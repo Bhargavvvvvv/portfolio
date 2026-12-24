@@ -213,7 +213,7 @@ try {
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  page.on('requestfailed', req => errors.push(req.url() + ': request failed'));
+  page.on('requestfailed', req => errors.push(req.url() + ': ' + req.failure()?.errorText));
   page.on('response', res => { if (res.status() >= 400) errors.push(res.url() + ': ' + res.status()); });
   page.on('request', req => { if (!req.url().startsWith(base)) errors.push('unexpected request: ' + req.url()); });
   await page.addInitScript(() => {
@@ -230,7 +230,14 @@ try {
       assert.equal(await page.title(), (titles[route] ?? route.slice(0, -1)) + ' · bhargav joshi');
       assert(await page.locator('main#content').isVisible());
       assert(await page.locator('.signature svg').isVisible());
-      assert.match(await page.locator('link[rel=icon]').getAttribute('href'), /locomotive\.svg$/);
+      // Full Chrome loads tab icons separately from document images.
+      const icon = page.locator('link[rel=icon]');
+      assert.equal(await icon.evaluate(link => link.href), base + 'assets/locomotive.svg');
+      await icon.evaluate(async link => {
+        const image = new Image();
+        image.src = link.href;
+        await image.decode();
+      });
       assert(await page.locator('#local-time').innerText());
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert(await page.evaluate(() => [...document.images].every(img => img.complete && img.naturalWidth)));
@@ -362,12 +369,13 @@ try {
     assert((await readFile('docs/' + target,'utf8')).includes('id="' + id + '"'), 'missing fragment: ' + target + '#' + id);
   }
   // Follow the same links a reader uses, including history traversal and old bookmarks.
-  await page.goto(base);
+  // Let each destination finish its favicon request before leaving the page.
+  await page.goto(base, { waitUntil: 'networkidle' });
   await page.getByRole('link', { name: 'SIWI', exact: true }).click();
-  await page.waitForURL(base + 'journey/#siwi');
+  await page.waitForURL(base + 'journey/#siwi', { waitUntil: 'networkidle' });
   assert(await page.locator('#siwi details[open] p').isVisible());
   await page.locator('#paper a').click();
-  await page.waitForURL(base + paper);
+  await page.waitForURL(base + paper, { waitUntil: 'networkidle' });
   await page.goto(base, { waitUntil: 'networkidle' });
   await page.getByRole('navigation').getByRole('link', { name: 'writings' }).click();
   await page.waitForLoadState('networkidle');
