@@ -10,7 +10,7 @@ function createSeason(world) {
   const weather = world.querySelector('.weather');
   const sky = weather.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  let width, night, snowbank, branch, dirty;
+  let width, snowbank, branch, lastLight;
   const palette = {
     spring: ['#294227','#415c20','#72a140','#a6b542','#c0c36b','#32612b','#e6db89'],
     autumn: ['#4c2816','#713711','#ae6729','#d58723','#e0ab45','#77471f','#ffd78a'],
@@ -30,7 +30,7 @@ function createSeason(world) {
 
   // Model small wind-carved banks. Use several scales so their ridges break
   // around the grass. The texture is baked when the viewport changes.
-  function snow(c, front) {
+  function snow(c, front, night) {
     const skyLight = night ? ['#6c819e','#485e7c','#2a415f'] : ['#fffdf9','#e4edf7','#a6c2dd'];
     for (let i = front ? 3 : 0; i < (front ? 5 : 3); i++) {
       const base = 163 + i * 7;
@@ -69,8 +69,8 @@ function createSeason(world) {
     c.stroke(veins);
   }
 
-  function adjustBank(c) {
-    if (winter) return snow(c, false);
+  function adjustBank(c, night) {
+    if (winter) return snow(c, false, night);
     if (!autumn && !spring) return;
     c.save();
     c.globalCompositeOperation = 'source-atop';
@@ -93,7 +93,7 @@ function createSeason(world) {
   }
 
   // Paint a few nearby twigs once, in front of the distant cloud bank.
-  function bough(cosmos) {
+  function bough(cosmos, night) {
     if (spring && !cosmos.naturalWidth) return;
     const corner = document.createElement('canvas');
     corner.width = 530;
@@ -149,7 +149,7 @@ function createSeason(world) {
 
   const petal = new Path2D('M-1 0Q-.35 -1.32 1 -.37L.79 -.05L1 .11Q.26 1.31 -1 0');
   // The scene is 200 units high, regardless of how wide the window is.
-  function drift(t) {
+  function drift(t, darkness) {
     const count = width * (winter ? .78 : spring ? .074 : .038);
     for (let i=0; i<count; i++) {
       const z = noise(i+53)**2;
@@ -159,7 +159,7 @@ function createSeason(world) {
       const y = (noise(i+93)*219 + t*speed + 4*Math.sin(t*1.32+phase))%219-10;
       sky.save();
       sky.translate(x,y);
-      sky.globalAlpha = (.52+z*.43) * (night ? .72 : 1);
+      sky.globalAlpha = (.52+z*.43) * (1 - darkness*.28);
       const angle = phase+t*(1.9+z)+.66*Math.sin(t+i);
       if (winter) {
         const radius = .32 + z*.83;
@@ -187,36 +187,38 @@ function createSeason(world) {
     }
   }
 
-  function resize(w,h,dark,cosmos) {
+  function frontDrift(night) {
+    const drift = document.createElement('canvas');
+    const scale = weather.height/200;
+    drift.width = weather.width;
+    drift.height = Math.ceil(26*scale);
+    const c = drift.getContext('2d');
+    c.setTransform(weather.width/width,0,0,scale,0,-174*scale);
+    snow(c,true,night);
+    return drift;
+  }
+  function resize(w,h,cosmos) {
     width = w;
-    night = dark;
-    dirty = true;
+    lastLight = undefined;
     if (summer) return;
     weather.width=Math.round(width*h/200);
     weather.height=h;
     sky.setTransform(weather.width/width,0,0,h/200,0,0);
-    if (winter) {
-      const drift = document.createElement('canvas');
-      drift.width = weather.width;
-      drift.height = Math.ceil(26*h/200);
-      const c = drift.getContext('2d');
-      c.setTransform(weather.width/width,0,0,h/200,0,-174*h/200);
-      snow(c,true);
-      snowbank = drift;
-    } else branch = bough(cosmos);
+    if (winter) snowbank = { day: frontDrift(false), night: frontDrift(true) };
+    else if (autumn || cosmos.naturalWidth) branch = { day: bough(cosmos,false), night: bough(cosmos,true) };
   }
-  function draw(t) {
-    if (summer || (still.matches && !dirty)) return;
+  function draw(t, darkness) {
+    if (summer || (still.matches && lastLight === darkness)) return;
     sky.clearRect(0,0,width,200);
     if (branch) {
       const sway = still.matches ? 0 : Math.sin(t*1.1)*.65;
       const extent = Math.min(width*.24,112);
-      sky.drawImage(branch,-4,-1+sway,extent,extent*28/53);
+      paintExposure(sky,branch,darkness,-4,-1+sway,extent,extent*28/53);
     }
-    drift(t);
-    dirty = false;
+    drift(still.matches ? 0 : t,darkness);
+    lastLight = darkness;
   }
   return { winter, spring, autumn, colors: palette[name], petals: petals[name], adjustBank, resize, draw, leaf,
-    foreground(c) { if (winter) c.drawImage(snowbank,0,174,width,26); }
+    foreground(c, darkness) { if (winter) paintExposure(c,snowbank,darkness,0,174,width,26); }
   };
 }

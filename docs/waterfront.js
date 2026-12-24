@@ -1,3 +1,25 @@
+// Keep both exposures in the same live coordinate system. Only a change
+// of light needs a second draw. All positions are advanced just once.
+function paintExposure(c, pair, amount, ...args) {
+  if (amount < 1) c.drawImage(pair.day, ...args);
+  if (amount > 0) {
+    c.globalAlpha = amount;
+    c.drawImage(pair.night, ...args);
+    c.globalAlpha = 1;
+  }
+}
+
+function mixInk(day, night, amount) {
+  if (amount === 0) return day;
+  if (amount === 1) return night;
+  const channel = i => {
+    const a = parseInt(day.slice(i, i+2), 16);
+    const b = parseInt(night.slice(i, i+2), 16);
+    return Math.round(a + (b-a)*amount);
+  };
+  return 'rgb(' + channel(1) + ',' + channel(3) + ',' + channel(5) + ')';
+}
+
 // Lay out the night exposure once in the daylight panorama's coordinates.
 // The far towers and the houses along the quay have different offsets.
 function alignNight(source, canvas) {
@@ -45,7 +67,7 @@ function alignNight(source, canvas) {
 function createWaterfront(world) {
   const canvas = world.querySelector('.waterfront');
   const c = canvas.getContext('2d');
-  if (!c) return () => {};
+  if (!c) return (_, dark) => Number(dark);
   const day = world.querySelector('.day');
   const night = world.querySelector('.night');
   const dusk = world.querySelector('.dusk');
@@ -63,7 +85,7 @@ function createWaterfront(world) {
   function skyline() {
     const mask = document.createElement('canvas');
     mask.width = W;
-    mask.height = 360;
+    mask.height = 440;
     const pen = mask.getContext('2d');
     pen.drawImage(day, 0, 0);
     const pixels = pen.getImageData(0, 0, W, mask.height);
@@ -137,6 +159,8 @@ function createWaterfront(world) {
     [190, 188, 31, .76, 5], [1410, 301, 19, .58, 7]
   ];
   function gulls(t, darkness) {
+    const wing = mixInk('#fffdf5', '#b1bed9', darkness);
+    const body = mixInk('#687588', '#566782', darkness);
     for (const [start, altitude, speed, size, phase] of flock) {
       const x = wrap(start + speed*t + 36, W+72) - 36;
       const y = altitude + 14*Math.sin(t*.62 + phase) + 4*Math.sin(t*1.35+phase);
@@ -148,7 +172,7 @@ function createWaterfront(world) {
       c.translate(x, y);
       c.scale(size*Math.sign(speed), size);
       c.rotate(Math.sin(t*.8 + phase)*.24);
-      c.fillStyle = darkness > .5 ? '#b1bed9' : '#fffdf5';
+      c.fillStyle = wing;
       for (const side of [-1,1]) {
         c.beginPath();
         c.moveTo(0, 1);
@@ -156,7 +180,7 @@ function createWaterfront(world) {
         c.quadraticCurveTo(side*9, elbow, 0, 4);
         c.fill();
       }
-      c.fillStyle = darkness > .5 ? '#566782' : '#687588';
+      c.fillStyle = body;
       c.beginPath();
       c.ellipse(0, 3, 4.5, 1.6, -.2, 0, Math.PI*2);
       c.fill();
@@ -179,8 +203,8 @@ function createWaterfront(world) {
     }
     c.globalAlpha = 1;
   }
-  function glints(t, dark) {
-    c.fillStyle = dark ? '#ffbd6a' : '#ffffeb';
+  function glints(t, darkness) {
+    c.fillStyle = mixInk('#ffffeb', '#ffbd6a', darkness);
     for (let i=0; i<196; i++) {
       const glow = Math.sin(t*(1.9+(i%7)*.14) + i*11.3);
       if (glow < .25) continue;
@@ -239,13 +263,39 @@ function createWaterfront(world) {
       c.restore();
     }
   }
+  // Last light along the quay, strongest halfway between the two exposures.
+  // The roof mask keeps the glow behind the buildings, including on mobile.
+  const skyLight = c.createLinearGradient(0, 0, 0, 425);
+  skyLight.addColorStop(0, '#352f7155');
+  skyLight.addColorStop(.38, '#8764a340');
+  skyLight.addColorStop(.68, '#ff926b8f');
+  skyLight.addColorStop(1, '#ffce80eb');
+  const west = c.createRadialGradient(1640, 365, 4, 1640, 365, 640);
+  west.addColorStop(0, '#fff3bcee');
+  west.addColorStop(.2, '#ffb26396');
+  west.addColorStop(.65, '#fa806332');
+  west.addColorStop(1, '#ff866500');
+  const reflection = c.createRadialGradient(1640, shore, 0, 1640, shore, 390);
+  reflection.addColorStop(0, '#ffb8548f');
+  reflection.addColorStop(1, '#ff885100');
+
   let darkness, mask, frost;
   return (time, dark) => {
-    if (!loaded(day)) return;
-    mask ??= skyline();
+    // Follow the CSS fade, including when a second click reverses it.
     if (darkness !== Number(dark)) darkness = loaded(dusk) ? Number(getComputedStyle(night).opacity) : 0;
+    if (!loaded(day)) return darkness;
+    mask ??= skyline();
+    const twilight = 4*darkness*(1-darkness);
     c.clearRect(0, 0, W, H);
     drawClouds(time, darkness);
+    if (twilight) {
+      c.globalAlpha = twilight;
+      c.fillStyle = skyLight;
+      c.fillRect(0,0,W,mask.height);
+      c.fillStyle = west;
+      c.fillRect(0,0,W,mask.height);
+      c.globalAlpha = 1;
+    }
     gulls(time, darkness);
     c.globalCompositeOperation = 'destination-out';
     c.drawImage(mask, 0, 0);
@@ -258,7 +308,14 @@ function createWaterfront(world) {
     }
     if (darkness < 1) water(time, day, 1);
     water(time, night, darkness);
-    glints(time, dark);
+    if (twilight) {
+      c.globalAlpha = twilight;
+      c.fillStyle = reflection;
+      c.fillRect(0, shore, W, H-shore);
+      c.globalAlpha = 1;
+    }
+    glints(time, darkness);
     sail(time, darkness);
+    return darkness;
   };
 }
