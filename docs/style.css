@@ -314,7 +314,7 @@ small, .meta { display: block; font-size: .89rem; color: var(--quiet); letter-sp
 .highlights { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .highlights .project-name { margin-block: .9rem .45rem; }
 .work p { font-size: .957rem; line-height: 1.48; text-wrap: pretty; }
-.work .i-next { margin-left: auto; color: var(--accent); }
+.work .i-out { margin-left: auto; color: var(--accent); }
 .more-builds { grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); margin-top: 1.6rem; padding-top: 1.4rem; }
 .more-builds p { margin-left: calc(32px + .55rem); color: var(--quiet); font-size: .91rem; }
 
@@ -514,8 +514,9 @@ nav a:hover, .copy a:hover, #bio-switch button:hover { transition: none; }
 #theme::before, .stars, .sun::after { transition: opacity .65s; }
 .harbour .night, .world::after { transition: opacity 1s ease-in-out; }
 @media (prefers-reduced-motion: no-preference) {
-  .work .i-next, .i-arrow, #bio-switch svg { transition: transform .24s cubic-bezier(.16,.76,.35,1); }
-  .work a:hover .i-next, .section-head a:hover .i-arrow, .article-link:hover .i-arrow { transform: translateX(3px); }
+  .work .i-out, .i-arrow, #bio-switch svg { transition: transform .24s cubic-bezier(.16,.76,.35,1); }
+  .work a:hover .i-out { transform: translate(2px, -2px); }
+  .section-head a:hover .i-arrow, .article-link:hover .i-arrow { transform: translateX(3px); }
   .expand { transition: opacity .16s, transform .2s; }
   .expand:hover { transform: scale(1.07); }
   .sun, .cloud, .sun::after {

@@ -11,11 +11,11 @@ const paper = 'writings/cryptocurrency-price-analysis/';
 const routes = ['', ...sections.map(name => name + '/'), paper];
 const titles = { '': 'about', [paper]: 'cryptocurrency price analysis' };
 const projects = {
-  syncognito: ['listen'],
-  'pre-ai': ['spark'],
-  dopamigo: ['blink'],
-  paperpal: ['turn-sheet'],
-  'support-pack': ['open-folder', 'peek']
+  syncognito: { url: 'https://trysyncognito.pages.dev/', gestures: ['listen'] },
+  'pre-ai': { url: 'https://humansdidthis.pages.dev/', gestures: ['spark'] },
+  dopamigo: { url: 'https://github.com/Bhargavvvvvv/Dopamigo', gestures: ['blink'] },
+  paperpal: { url: 'https://github.com/Bhargavvvvvv/PaperPal', gestures: ['turn-sheet'] },
+  'support-pack': { url: 'https://github.com/Bhargavvvvvv/support-pack', gestures: ['open-folder', 'peek'] }
 };
 const fileForPath = path => !path || path.endsWith('/') ? path + 'index.html' : path;
 const inventory = [
@@ -241,22 +241,24 @@ async function checkProjectIcons(page, reducedMotion) {
   assert(jobs.y + jobs.height < samples.y, 'experience should appear before the project previews');
   assert(await page.locator('.profile h1').evaluate(el =>
     getComputedStyle(el).fontFamily.startsWith('Pixel') && document.fonts.check('40px Pixel')));
-  assert.deepEqual(await page.locator('.highlights a').evaluateAll(links => links.map(a => a.hash)),
-    ['#syncognito', '#pre-ai', '#dopamigo']);
+  const allBuilds = page.getByRole('link', { name: 'All builds', exact: true });
+  assert.equal(await allBuilds.getAttribute('href'), './builds/');
+  assert.deepEqual(await page.locator('.highlights a').evaluateAll(links => links.map(a => a.href)),
+    [projects.syncognito.url, projects['pre-ai'].url, projects.dopamigo.url]);
   assert(await page.locator('.sample').evaluateAll(previews => previews.length === 3 &&
     previews.every(el => el.clientHeight > 0 && el.scrollHeight <= el.clientHeight + 1)));
   const rows = page.locator('.work a');
-  const ids = await rows.evaluateAll(links => links.map(a => a.hash.slice(1)));
-  assert.deepEqual(ids, Object.keys(projects));
-  for (const [i, id] of ids.entries()) {
+  assert.equal(await rows.count(), Object.keys(projects).length);
+  for (const [i, id] of Object.keys(projects).entries()) {
     const row = rows.nth(i);
+    assert.equal(await row.getAttribute('href'), projects[id].url);
     const icon = row.locator('.project-name svg').first();
     assert(await icon.evaluate(svg => svg.querySelector('use').getBBox().width > 0),
       id + ' is missing its project icon');
     await row.hover();
     const names = await icon.evaluate(svg =>
       svg.getAnimations({subtree:true}).map(a => a.animationName).sort());
-    assert.deepEqual(names, reducedMotion === 'reduce' ? [] : projects[id]);
+    assert.deepEqual(names, reducedMotion === 'reduce' ? [] : projects[id].gestures);
   }
 }
 async function checkDemos(page, reducedMotion) {
@@ -270,6 +272,9 @@ async function checkDemos(page, reducedMotion) {
   assert.deepEqual(pictures, ['pre-ai', 'answer'].map(name => base + 'assets/builds/' + name + suffix));
   for (const url of pictures) verifiedImages.add(url);
   assert.deepEqual(await page.locator('.build:has(.demo)').evaluateAll(els => els.map(el => el.id)), Object.keys(projects));
+  for (const [id, project] of Object.entries(projects)) {
+    assert.equal(await page.locator('#' + id + ' h2 a').getAttribute('href'), project.url);
+  }
   assert(await page.locator('#pre-ai h2 svg use').first().evaluate(use => use.getBBox().width > 0));
   assert(await page.locator('.museum').evaluate(frame => {
     const img = frame.querySelector('img');

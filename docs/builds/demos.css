@@ -7,7 +7,8 @@
   border-top: 1px solid var(--line);
   scroll-margin-top: 1.75rem;
 }
-.build h2 { display: flex; align-items: center; gap: .85rem; font-size: 1.65rem; }
+.build h2 { font-size: 1.65rem; }
+.build h2 a { display: inline-flex; align-items: center; gap: .85rem; vertical-align: middle; }
 .build .meta { margin: .8rem 0 1rem; }
 .build .links { margin-top: .9rem; gap: .25rem 1.15rem; }
 .demo { position: relative; container-type: inline-size; }
