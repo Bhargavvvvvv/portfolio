@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- One unit is one pixel in the sprite grid. -->
+  <!-- Tapered nib strokes. The same paths form the static and handwritten mark. -->
+  <symbol id="signature" viewBox="8 2 266 161">
+    <path id="ink-stem" d="M20 85C24 56 64 11 89 9C108 7 110 26 98 55C84 89 52 126 34 145Q23 157 27 151C49 123 79 82 92 53C104 26 103 10 88 11C65 13 27 56 20 85Z"/>
+    <path id="ink-loop" d="M46 76C23 86 21 78 30 68C45 50 99 24 127 26C154 29 130 57 77 73C146 55 110 100 56 107C18 112 0 90 28 74C5 94 32 109 59 104C96 97 143 60 78 75C70 77 65 74 72 72C103 63 155 28 123 28C99 28 44 53 33 69Q22 82 46 76Z"/>
+    <path id="ink-cross" d="M46 62C44 50 61 71 74 88Q91 111 109 116C85 114 64 77 51 68Q46 65 46 62Z"/>
+    <path id="ink-sweep" d="M27 150C73 103 162 56 220 43Q251 35 261 23C253 39 230 41 211 48C150 69 77 106 29 152Q23 156 27 150Z"/>
+  </symbol>
+  <symbol id="bhargav" viewBox="0 0 32 32">
+    <g shape-rendering="crispEdges">
+      <path fill="#19182a" d="M10 1h13v2h3v2h2v4h1v9h-1v4h-3v2h-2v2h3v2h2v4H3v-4h2v-2h4v-3H6v-2H4v-6h1V8h1V5h2V3h2Z"/>
+      <path fill="#373040" d="M10 3h12v1h3v2h1v3h-2V7h-5V6h-3v2h-5v1H9v2H7V7h1V5h2Z"/>
+      <path fill="#56414d" d="M9 5h4V4h4v1h-3v1h-4v1H9Z"/>
+      <path fill="#b46a4b" d="M10 13h3v-2h4V9h5v2h3v4h2v5h-2v2h-2v2h-4v3h-7v-4h-2v-2H7v-2H6v-3h3v2h1Z"/>
+      <path fill="#e49764" d="M12 13h3v-2h4V9h3v2h3v4h1v5h-2v2h-2v1h-7v-1h-2v-2h-1Z"/>
+      <path fill="#ffb675" d="M16 12h5v-1h2v2h-7ZM12 17h2v2h-2Zm7-1h2v2h-2Z"/>
+      <path fill="#271c2b" d="M13 13h4v1h-4Zm9 0h3v1h-3ZM17 20h5v1h-5Z"/>
+      <path fill="#582c32" d="M19 18h2v1h-2Z"/>
+      <path fill="#d67058" d="M12 18h3v1h-3Zm11 0h2v1h-2Z"/>
+      <path fill="#141526" d="M15 15h2v3h-2Zm7 0h2v3h-2Z"/>
+      <path fill="#4271dc" d="M5 32v-3h2v-2h4v-2h2v2h2v1h4v-2h3v2h3v2h1v2Z"/>
+      <path fill="#91d2ff" d="M7 29v-1h3v-1h2v2h-2v1H8v2H6v-3Zm14-1h2v1h2v1h-2v-1h-2Z"/>
+      <path fill="#233262" d="M11 30h2v2h-2Zm10 0h2v2h-2Z"/>
+    </g>
+  </symbol>
+  <symbol id="syncognito" viewBox="0 0 24 24">
+    <g shape-rendering="crispEdges">
+      <path fill="#1b2233" d="M8 1h8v1h3v2h2v3h1v3h1v8h-2v2h-3v2h-3v-1h-2v-1h-2v1H9v1H6v-2H3v-2H1v-8h1V7h1V4h2V2h3Z"/>
+      <path fill="#838998" d="M8 2h8v1h3v2h1v2h-1V6h-2V5H7v1H5v1H4V5h1V3h3ZM2 11h2v6H2Zm18 0h2v6h-2Z"/>
+      <path fill="#e3e3ed" d="M8 2h7v1H8ZM2 11h2v2H2Zm18 0h2v2h-2Z"/>
+      <path fill="#acdb48" d="M8 5h8v1h2v2h1v2h1v7h-1v2h-2v2h-2v-2H9v2H7v-2H5v-2H4v-7h1V8h1V6h2Z"/>
+      <path fill="#dcfa7a" d="M8 5h8v1h2v2h1v2H5V8h1V6h2ZM5 16h14v1h-1v1H6v-1H5Z"/>
+      <path fill="#21232d" d="M7 9h10v1h1v1h1v4h-2v1h-3v-1h-4v1H7v-1H5v-4h1v-1h1Z"/>
+      <path fill="white" d="M9 11h2v3H9Zm5 0h2v3h-2Z"/>
+    </g>
+  </symbol>
+  <symbol id="dopamigo" viewBox="0 0 24 24">
+    <g shape-rendering="crispEdges">
+      <path fill="#382436" d="M4 4h2v1h2v2h2V6h4v1h2V5h2V4h2v6h1v2h1v6h-2v2h-3v1H7v-1H4v-2H2v-6h1v-2h1Z"/>
+      <path fill="#f5892a" d="M5 6h1v1h2v1h2V7h4v1h2V7h2V6h1v5h1v2h1v4h-2v2h-3v1H8v-1H5v-2H3v-4h1v-2h1Z"/>
+      <path fill="#ffbb48" d="M8 8h2V7h4v1h3v2h2v3h1v3H4v-4h1v-2h2V8Z"/>
+      <path fill="#fff1d2" d="M10 13h4v2h6v2h-1v1h-3v1H8v-1H5v-1H4v-2h6Z"/>
+      <path fill="#d35f33" d="M9 8h1v2H9Zm2-1h2v4h-2Zm3 1h1v2h-1ZM4 13h2v1H4Zm14 0h2v1h-2ZM5 8h1v2H5Zm13 0h1v2h-1Z"/>
+      <path fill="#382436" d="M11 15h2v1h-2Zm-2 1h2v1H9Zm4 0h2v1h-2Z"/>
+    </g>
+  </symbol>
+  <symbol id="cat-eyes" viewBox="0 0 24 24">
+    <g shape-rendering="crispEdges">
+      <path fill="#382436" d="M7 12h2v3H7Zm8 0h2v3h-2Z"/>
+    </g>
+  </symbol>
+  <symbol id="paperpal" viewBox="0 0 24 24">
+    <g shape-rendering="crispEdges">
+      <path fill="#1c2a52" d="M6 1h15v18h1v4H5v-1H3v-1H2V5h1V3h2V2h1Z"/>
+      <path fill="#3c70cf" d="M4 5h1V4h1V3h13v13H5v1H4Z"/>
+      <path fill="#73bfff" d="M6 3h13v12H6Z"/>
+      <path fill="#a2e8ff" d="M6 3h13v1H6Zm0 1h1v11H6Z"/>
+      <path fill="#ecf3fa" d="M5 18h14v3H5v-1H4v-1h1Z"/>
+      <path fill="#afbfdb" d="M6 18h13v1H6Z"/>
+      <path fill="#fff" d="M9 6h8v2H9Zm0 4h5v1H9Z"/>
+      <path fill="#ff6353" d="M14 18h3v5h-1v-1h-1v1h-1Z"/>
+    </g>
+  </symbol>
+  <symbol id="support-pack" viewBox="0 0 24 24">
+    <g shape-rendering="crispEdges">
+      <path fill="#292242" d="M3 3h7v1h2v2h9v1h1v11H2v-1H1V5h1V4h1Z"/>
+      <path fill="#8561c9" d="M3 5h7v1h1v2h9v2H5v4H4v3H3Z"/>
+    </g>
+  </symbol>
+  <symbol id="folder-front" viewBox="0 0 24 24">
+    <g shape-rendering="crispEdges">
+      <path fill="#292242" d="M5 10h19v4h-1v4h-1v3H2v-4h1v-4h1v-3z"/>
+      <path fill="#bf9eff" d="M6 11h16v3h-1v4h-1v2H4v-3h1v-4h1Z"/>
+      <path fill="#d8c3ff" d="M6 11h16v1H7v2H6v3H5v-4h1Z"/>
+      <path fill="#9666dc" d="M5 18h15v1H5Z"/>
+      <path fill="#5b428e" d="M11 14h5v1h-5Z"/>
+    </g>
+  </symbol>
+  <!-- These parts share the 24 x 24 project grid, so each can move independently. -->
+  <symbol id="earcups" viewBox="0 0 24 24">
+    <g shape-rendering="crispEdges">
+      <path fill="#1b2233" d="M1 10h4v8H1zm18 0h4v8h-4z"/>
+      <path fill="#838998" d="M2 11h2v6H2zm18 0h2v6h-2z"/>
+      <path fill="#e3e3ed" d="M2 11h2v2H2zm18 0h2v2h-2z"/>
+    </g>
+  </symbol>
+  <symbol id="paper-turn" viewBox="0 0 24 24">
+    <g shape-rendering="crispEdges">
+      <path fill="#1c2a52" d="M5 2h13v1h2v12H5z"/>
+      <path fill="#ecf3fa" d="M6 3h12v1h1v10H6Z"/>
+      <path fill="#afbfdb" d="M8 6h9v1H8zm0 3h8v1H8zm0 2h6v1H8z"/>
+    </g>
+  </symbol>
+  <symbol id="folder-file" viewBox="0 0 24 24">
+    <g shape-rendering="crispEdges">
+      <path fill="#292242" d="M5 8h14v11H5z"/>
+      <path fill="#fff8d9" d="M6 9h12v9H6z"/>
+      <path fill="#bba681" d="M8 11h8v1H8zm0 2h5v1H8z"/>
+    </g>
+  </symbol>
+  <symbol id="clock" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.4"/><path d="M8 4.5V8l2.7 1.6"/></symbol>
+  <symbol id="out" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M4 12l8-8M4 4h8v8"/></symbol>
+  <symbol id="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M2 8h12m-5-5 5 5-5 5"/></symbol>
+  <symbol id="next" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="m6 3 5 5-5 5"/></symbol>
+  <symbol id="doc" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h7l4 4v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1ZM11 2v5h5m-9 3h6m-6 3h4"/></symbol>
+  <symbol id="envelope" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="3.7" width="17" height="12.6" rx="2"/><path d="M2.5 5 10 11l7.5-6"/></symbol>
+  <symbol id="expand" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/></symbol>
+  <symbol id="close" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 4l12 12M4 16 16 4"/></symbol>
+</svg>
