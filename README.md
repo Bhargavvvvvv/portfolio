@@ -16,13 +16,15 @@ The season follows the Stockholm calendar. Append `?season=spring`, `?season=sum
 
 Brush over the meadow for a breeze or tap it to scatter petals, leaves or snow. Both controls support Tab, Space and Enter. All animation stops when the scene leaves the screen. On narrow displays the enlarged view frames the engine and the India → Sweden route board. Swipe or use the arrow keys to explore. Press Escape to close it.
 
-The portrait, signature and layered project icons are in `docs/assets/sprites.svg`. The header character blinks by switching between three pixel poses. Reduced motion keeps the eyes open. When the footer enters view, four SVG masks trace the signature over two seconds. It replays after leaving the viewport. Reduced motion and script-free visits show the finished mark. The optional `?signature=play` preview enables only this gesture on a page even with reduced motion. Hovering or focusing a project plays a brief gesture. Same-origin view transitions keep the header in place and slide the active underline between sections where supported. The icon gestures, seasonal particles and page transitions respect reduced motion. Typefaces and licenses are in `docs/assets/type/`. Spectral Medium is reserved for the name on the home page.
+The portrait, signature and layered project icons are in `docs/assets/sprites.svg`. The header character blinks by switching between three pixel poses. Reduced motion keeps the eyes open. When the footer enters view, four SVG masks trace the signature over two seconds. It replays after leaving the viewport. Reduced motion and script-free visits show the finished mark. The optional `?signature=play` preview enables only this gesture on a page even with reduced motion. Hovering or focusing a project plays a brief gesture. Same-origin view transitions keep the header in place and slide the active underline between sections where supported. The icon gestures, seasonal particles and page transitions respect reduced motion. Typefaces and licenses are in `docs/assets/type/`. Geist Pixel Square sets the name and dates on the home page.
 
 The seven layers were created with ImageGen. The train and meadow interactions take inspiration from [Palak Sharma’s portfolio](https://palakonweb.in/) and [Cosmos Express](https://backdrops.fun/cosmos-express). The theme control adapts the Day Night Sky Toggle and the active navigation uses the pixel motif from [Rewamp UI](https://rewampui.com/components).
 
 The browser tab uses `docs/assets/golden-fan.svg` at rest, including a simpler drawing for small, single-density tabs. After the page loads, seven pixel frames in `docs/assets/fan/` fold the fan closed and open around its pin. The fan rests for 11 seconds between gestures. Hidden tabs and reduced motion use the open icon. If JavaScript is disabled or a frame fails to load, the original SVG stays in place.
 
 ## Builds previews
+
+The home page puts Experience beside the bio on desktop and directly after it on mobile. Syncognito, Pre-AI and Dopamigo have large previews, followed by compact links for PaperPal and Support Pack. The Builds page follows the same order.
 
 The examples run locally in the page with no uploads or API calls. Select the preview or press Enter or Space on its caption button to switch views. With reduced motion enabled the result appears immediately.
 
