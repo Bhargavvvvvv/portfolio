@@ -24,7 +24,6 @@
   const height = 200;
   const rail = 161;
   let width = 540;
-  let night = root.classList.contains('dark');
   const hintKey = 'trainHintSeen';
   let hintPending = true;
   let handScale = 1;
@@ -143,11 +142,11 @@
   halo.addColorStop(1, '#ffb45200');
   glow.fillStyle = halo;
   glow.fillRect(0,0,128,128);
-  function headlamp(nose) {
-    if (!night && headlight < .01) return;
+  function headlamp(nose, lamps) {
+    const brightness = headlight + .64*lamps*(1-headlight);
+    if (brightness < .01) return;
     const x = nose - 5.2, y = rail - 25.6;
     ctx.save();
-    const brightness = night ? .64 + .36*headlight : headlight;
     const radius = 11 + headlight*8;
     ctx.globalAlpha = brightness;
     ctx.drawImage(glow.canvas, x-radius, y-radius, radius*2, radius*2);
@@ -159,7 +158,7 @@
   }
 
   // Draw the enamel plate from the same words as the large panorama caption.
-  function routeBoard(c) {
+  function routeBoard(c, night) {
     c.save();
     c.translate(980,672);
     c.fillStyle = '#351812';
@@ -183,7 +182,7 @@
 
   // Work in the original train sheet's coordinates. Both coaches face forward
   // so the light, lettering and bogies stay consistent with the locomotive.
-  function carriage(engine) {
+  function carriage(engine, night) {
     const [sx,sy,sw,sh] = engine ? [148,0,1609,418] : [17,437,1927,363];
     const c = engine ? layer(engineLength*7,engineHeight*7) : layer(coachLength*7,coachHeight*7);
     c.scale(c.canvas.width/sw,c.canvas.height/sh);
@@ -223,50 +222,71 @@
     }
     return c;
   }
-  let locomotive, coach, signedCoach, bridge, blooms;
+  // Cache both sets of sprites so changing the light never resets the scene.
+  let train, blooms, bridge;
+  function makeTrain(night) {
+    const car = carriage(false, night);
+    const coach = car.canvas;
+    const signed = layer(coach.width,coach.height);
+    signed.drawImage(coach,0,0);
+    signed.setTransform(car.getTransform());
+    routeBoard(signed, night);
+    return { locomotive:carriage(true, night).canvas, coach, signedCoach:signed.canvas };
+  }
   function scenery() {
-    if (railcar.naturalWidth) {
-      locomotive = carriage(true).canvas;
-      const car = carriage(false);
-      coach = car.canvas;
-      const signed = layer(coach.width,coach.height);
-      signed.drawImage(coach,0,0);
-      signed.setTransform(car.getTransform());
-      routeBoard(signed);
-      signedCoach = signed.canvas;
+    if (!train && railcar.naturalWidth) {
+      train = { day:makeTrain(false), night:makeTrain(true) };
     }
-    if (cosmos.naturalWidth) {
+    if (!blooms && cosmos.naturalWidth) {
       const c = layer(cosmos.naturalWidth,cosmos.naturalHeight);
       c.drawImage(cosmos,0,0);
-      if (night) {
-        c.globalCompositeOperation = 'source-atop';
-        c.fillStyle = '#0b20599e';
-        c.fillRect(0,0,c.canvas.width,c.canvas.height);
-      }
-      blooms = c.canvas;
+      c.globalCompositeOperation = 'source-atop';
+      c.fillStyle = '#0b20599e';
+      c.fillRect(0,0,c.canvas.width,c.canvas.height);
+      blooms = { day:cosmos, night:c.canvas };
     }
-    bridge = ctx.createLinearGradient(0,rail-.45,0,rail+5);
+  }
+  function railPaint(night) {
+    const bridge = ctx.createLinearGradient(0,rail-.45,0,rail+5);
     bridge.addColorStop(0,night ? '#7785a0' : '#dbd6ca');
     bridge.addColorStop(.18,night ? '#191b31' : '#4a423d');
     bridge.addColorStop(.64,night ? '#090d19' : '#191c17');
     bridge.addColorStop(1,night ? '#292b44' : '#766d52');
+    return bridge;
   }
-  function drawTrain() {
+  function drawCars({coach, signedCoach, locomotive}, x) {
+    ctx.drawImage(coach,x,rail-coachHeight,coachLength,coachHeight);
+    ctx.drawImage(signedCoach,x+coachLength,rail-coachHeight,coachLength,coachHeight);
+    ctx.drawImage(locomotive,x+2*coachLength,rail-engineHeight,engineLength,engineHeight);
+  }
+  function drawTrain(darkness) {
     const x = trainProgress * (width + span) - span;
     const left = Math.max(0, x);
     const right = Math.min(width, x + span);
     playback.style.left = (100 * left / width) + '%';
     playback.style.width = (100 * (right - left) / width) + '%';
-    ctx.fillStyle = bridge;
-    ctx.fillRect(0,rail-.45,width,6);
-    if (!locomotive) return;
-    // Let the shadow follow the wheels across the sunlit rail.
+    if (darkness < 1) {
+      ctx.fillStyle = bridge.day;
+      ctx.fillRect(0,rail-.45,width,6);
+    }
+    if (darkness > 0) {
+      ctx.globalAlpha = darkness;
+      ctx.fillStyle = bridge.night;
+      ctx.fillRect(0,rail-.45,width,6);
+      ctx.globalAlpha = 1;
+    }
+    if (!train) return;
+    // The carriage windows start to glow once the sky begins to dim.
+    const lamps = ease((darkness-.18)/.77);
     ctx.fillStyle = '#14110f99';
     ctx.fillRect(x+3,rail-.9,span-7,2.1);
-    ctx.drawImage(coach,x,rail-coachHeight,coachLength,coachHeight);
-    ctx.drawImage(signedCoach,x+coachLength,rail-coachHeight,coachLength,coachHeight);
-    ctx.drawImage(locomotive,x+2*coachLength,rail-engineHeight,engineLength,engineHeight);
-    headlamp(x+span);
+    if (lamps < 1) drawCars(train.day, x);
+    if (lamps > 0) {
+      ctx.globalAlpha = lamps;
+      drawCars(train.night, x);
+      ctx.globalAlpha = 1;
+    }
+    headlamp(x+span, lamps);
     tapHint(x+span);
   }
 
@@ -284,13 +304,16 @@
   // The short growth on the bank fills gaps behind the swaying stems.
   // Cache it at canvas resolution since the train and the wind move independently.
   let grass;
-  function bank() {
+  function updateBank() {
+    grass = { day:bank(false), night:bank(true) };
+  }
+  function bank(night) {
     const scale = canvas.height/height;
     const c = layer(canvas.width, Math.ceil(51*scale));
     c.scale(canvas.width/width, scale);
     c.translate(0,-149);
     if (season.winter) {
-      season.adjustBank(c);
+      season.adjustBank(c, night);
       return c.canvas;
     }
     c.fillStyle = '#36401b';
@@ -305,7 +328,7 @@
       c.fillRect(0,149,width,52);
     }
     c.globalCompositeOperation = 'source-atop';
-    season.adjustBank(c);
+    season.adjustBank(c, night);
     const shadow = c.createLinearGradient(0,158,0,198);
     shadow.addColorStop(0, night ? '#071536db' : '#16332311');
     shadow.addColorStop(1, night ? '#05102fea' : '#09221577');
@@ -356,17 +379,20 @@
         kind:varieties[Math.floor(random()*varieties.length)],
         angle:(random()-.5)*1.5, bend:0 });
     }
-    season.resize(width, canvas.height, night, cosmos);
-    grass = bank();
+    season.resize(width, canvas.height, cosmos);
+    updateBank();
   }
-  function drawMeadow(t, dt) {
-    const palette = night ? greens[1] : season.colors || greens[0];
-    ctx.drawImage(grass,0,149,width,51);
+  function drawMeadow(t, dt, darkness) {
+    const day = season.colors || greens[0];
+    const palette = darkness === 0 ? day : darkness === 1 ? greens[1]
+      : day.map((tone,i) => mixInk(tone, greens[1][i], darkness));
+    const oats = [mixInk('#dcce88','#647392',darkness), mixInk('#d0a958','#647392',darkness)];
+    paintExposure(ctx, grass, darkness, 0,149,width,51);
     let snowbank = season.winter;
     for (const f of flowers) {
       // The nearest tufts grow out of the front drift.
       if (snowbank && f.depth > .8) {
-        season.foreground(ctx);
+        season.foreground(ctx, darkness);
         snowbank = false;
       }
       const dx = f.x+f.slope - pointer.x;
@@ -389,7 +415,7 @@
       ctx.fill();
       if (f.seedHead) {
         ctx.save();
-        ctx.fillStyle = night ? '#647392' : (f.shade%2 ? '#d0a958' : '#dcce88');
+        ctx.fillStyle = oats[f.shade%2];
         ctx.translate(x,y);
         ctx.rotate(Math.atan2(tip*1.7,f.h));
         const scale = .43+f.depth*.73;
@@ -409,8 +435,8 @@
       ctx.translate(x,y);
       ctx.rotate(f.angle+tip/f.h*.44);
       const s = f.size;
-      const cell = blooms.width/4;
-      ctx.drawImage(blooms, (f.kind%4)*cell+2, Math.floor(f.kind/4)*cell+2,
+      const cell = blooms.day.naturalWidth/4;
+      paintExposure(ctx, blooms, darkness, (f.kind%4)*cell+2, Math.floor(f.kind/4)*cell+2,
         cell-4,cell-4, -s/2,-s/2,s,s);
       ctx.restore();
     }
@@ -428,7 +454,7 @@
         season.leaf(ctx,p.color);
         ctx.restore();
       } else {
-        ctx.fillStyle = (season.petals || petalColors[Number(night)])[p.color];
+        ctx.fillStyle = season.petals?.[p.color] || mixInk(petalColors[0][p.color],petalColors[1][p.color],darkness);
         ctx.beginPath();
         if (season.winter) ctx.arc(x,y,.58+i%3*.23,0,Math.PI*2);
         else ctx.ellipse(x,y,1.9,1+.75*Math.sin(p.age*9+i),p.age*5+i,0,Math.PI*2);
@@ -438,10 +464,10 @@
   }
   function render(dt = 0) {
     ctx.clearRect(0, 0, width, height);
-    waterfront(elapsed, night);
-    drawTrain();
-    drawMeadow(elapsed, dt);
-    season.draw(elapsed);
+    const darkness = waterfront(elapsed, root.classList.contains('dark'));
+    drawTrain(darkness);
+    drawMeadow(elapsed, dt, darkness);
+    season.draw(elapsed, darkness);
   }
   function animate(now) {
     if (!previous || now - previous >= 1000/30-2) {
@@ -474,6 +500,7 @@
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
     ctx.setTransform(canvas.width/width, 0, 0, canvas.height/height, 0, 0);
+    bridge = { day:railPaint(false), night:railPaint(true) };
     scenery();
     grow();
     render();
@@ -556,17 +583,11 @@
     syncVisibility();
   }).observe(view);
   new ResizeObserver(resize).observe(world);
-  new MutationObserver(() => {
-    night = root.classList.contains('dark');
-    scenery();
-    grow();
-    render();
-  }).observe(root, {attributes:true,attributeFilter:['class']});
-  if (!field.complete) field.addEventListener('load', () => { grass = bank(); }, { once:true });
+  if (!field.complete) field.addEventListener('load', updateBank, { once:true });
   for (const image of [railcar,cosmos]) {
     if (!image.complete) image.addEventListener('load', () => {
       scenery();
-      if (image === cosmos && season.spring) season.resize(width, canvas.height, night, cosmos);
+      if (image === cosmos && season.spring) season.resize(width, canvas.height, cosmos);
     }, { once:true });
   }
   playback.hidden = meadow.hidden = expand.hidden = false;

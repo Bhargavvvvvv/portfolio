@@ -257,7 +257,14 @@ try {
       await toggle.click();
       assert.notEqual(await toggle.getAttribute('aria-pressed'), before);
       if (route === '') {
+        // A theme change passes through twilight without starting or stopping the train.
+        await page.waitForFunction(() => {
+          const light = Number(getComputedStyle(document.querySelector('.night')).opacity);
+          return light > .1 && light < .9;
+        }, undefined, { timeout: 2500 });
         const playback = page.getByRole('button', { name: /^(Start|Pause) train$/ });
+        assert.equal(await playback.getAttribute('aria-label'),
+          reducedMotion === 'reduce' ? 'Start train' : 'Pause train');
         const world = page.locator('.world');
         const foreground = world.locator('.foreground');
         assert(await foreground.isVisible());
@@ -279,6 +286,9 @@ try {
           }
           return performance.now() - previous.changed > 200;
         }, undefined, { timeout: 3500 });
+        await page.waitForFunction(target =>
+          getComputedStyle(document.querySelector('.night')).opacity === target,
+          before === 'true' ? '0' : '1', { timeout: 3000 });
         // Compare the opaque silhouette along the carriage roofs, ignoring water glints.
         const roof = () => foreground.evaluate(canvas => {
           const row = canvas.getContext('2d').getImageData(0, canvas.height * .71, canvas.width, 1).data;

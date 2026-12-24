@@ -8,7 +8,7 @@ Each section has an `index.html` under `docs/`. GitHub Pages serves `/builds/`, 
 
 ## Stockholm panorama
 
-The sky switch saves the day or night theme on this device. The home page combines seven locally served WebP illustrations of Stockholm and the train with three canvas layers. `docs/waterfront.js` draws drifting clouds, gulls, boats and water. These layers move as soon as the scene is visible and have no input handlers. `docs/harbour.js` runs the animation loop and draws the train and meadow.
+The sky switch saves the day or night theme on this device. The skyline’s opacity controls the light on the water, train and surrounding landscape. Switching again during twilight reverses the fade, keeping the train in place or in motion as before. The home page combines seven locally served WebP illustrations of Stockholm and the train with three canvas layers. `docs/waterfront.js` draws drifting clouds, gulls, boats and water. These layers move as soon as the scene is visible and have no input handlers. `docs/harbour.js` runs the animation loop and draws the train and meadow.
 
 On the first visit the train is parked. A small hand taps the roof once. The browser stores `trainHintSeen` after the gesture or an earlier click. On later visits the train starts moving unless reduced motion is enabled. Within one tab the train’s relative position and explicit pause choice survive navigation via session storage. Hovering over the train or focusing it with the keyboard brightens the headlights. Click the carriages to accelerate or brake.
 
