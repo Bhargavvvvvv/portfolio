@@ -34,6 +34,8 @@ The examples run locally in the page with no uploads or API calls. Select the pr
 
 ## Hosting
 
+The shared icon sheet and the main and Builds stylesheets use content versions in their URLs. After editing any of these files, run `node scripts/asset-versions.mjs` to refresh the HTML references. The preview check flags old references. Public page URLs stay unchanged.
+
 For GitHub Pages, select **Settings → Pages → Source → GitHub Actions**. For Vercel, import this repository as **Other** with no build step and `docs` as the output directory.
 
 The Pages workflow refreshes the GitHub contribution calendar and its date range hourly and on pushes to main. Run `python3 scripts/sync_activity.py` to refresh it locally. A failed refresh leaves the previous deployment online. Edit “What I’m working on” directly in `docs/index.html`.
