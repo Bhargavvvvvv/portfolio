@@ -8,11 +8,19 @@ const sections = ['builds', 'writings', 'journey', 'privacy'];
 const paper = 'writings/cryptocurrency-price-analysis/';
 const routes = ['', ...sections.map(name => name + '/'), paper];
 const titles = { '': 'about', [paper]: 'cryptocurrency price analysis' };
+const projects = {
+  syncognito: ['listen'],
+  'pre-ai': ['spark'],
+  paperpal: ['turn-sheet'],
+  dopamigo: ['blink'],
+  'support-pack': ['open-folder', 'peek']
+};
 const fileForPath = path => !path || path.endsWith('/') ? path + 'index.html' : path;
 const inventory = [
   ...routes.map(fileForPath), ...sections.map(name => name + '.html'), 'redirect.js', '.nojekyll', 'CNAME', 'site.js', 'style.css',
   ...Array.from({ length: 7 }, (_,i) => 'assets/fan/fold-' + (i+1) + '.png'),
   'builds/demos.css', 'builds/demos.js', 'assets/builds/tracks.svg',
+  'assets/builds/pre-ai.webp', 'assets/builds/pre-ai-narrow.webp', 'assets/builds/trophies.svg',
   'assets/builds/answer.webp', 'assets/builds/answer-narrow.webp', 'assets/builds/companion.webp',
   'harbour.js', 'waterfront.js', 'seasons.js', 'assets/summer.webp', 'assets/dusk.webp',
   'assets/vapor.webp', 'assets/express.webp', 'assets/meadow.webp', 'assets/cosmos.webp', 'assets/vessels.webp', 'assets/sprites.svg',
@@ -202,20 +210,39 @@ async function checkSignature(page, reducedMotion) {
   assert.equal(await page.evaluate(() => scrollY), 0);
   assert.equal(await page.evaluate(() => history.length), length);
 }
+async function checkPortrait(character, reducedMotion) {
+  const blink = await character.evaluate(svg => {
+    const animation = svg.getAnimations({ subtree:true }).find(a => a.animationName === 'portrait-blink');
+    if (!animation) return null;
+    const sprite = svg.querySelector('use');
+    const before = animation.currentTime;
+    const poses = [0, 4620, 4670, 4750, 4800].map(time => {
+      animation.currentTime = time;
+      const style = getComputedStyle(sprite);
+      return ['open', 'half', 'closed'].filter(pose => style.getPropertyValue('--eyes-' + pose).trim() === '1');
+    });
+    animation.currentTime = before;
+    return poses;
+  });
+  assert.deepEqual(blink, reducedMotion === 'reduce' ? null :
+    [['open'], ['half'], ['closed'], ['half'], ['open']]);
+}
 async function checkProjectIcons(page, reducedMotion) {
-  const rows = await page.locator('.work a').all();
-  assert.equal(rows.length, 4);
-  for (const [i,row] of rows.entries()) {
+  const rows = page.locator('.work a');
+  const ids = await rows.evaluateAll(links => links.map(a => a.hash.slice(1)));
+  assert.deepEqual(ids, Object.keys(projects));
+  for (const [i, id] of ids.entries()) {
+    const row = rows.nth(i);
     await row.hover();
     const names = await row.locator('svg').first().evaluate(svg =>
       svg.getAnimations({subtree:true}).map(a => a.animationName).sort());
-    const expected = [['listen'],['turn-sheet'],['blink'],['open-folder','peek']];
-    assert.deepEqual(names, reducedMotion === 'reduce' ? [] : expected[i]);
+    assert.deepEqual(names, reducedMotion === 'reduce' ? [] : projects[id]);
   }
 }
 async function checkDemos(page, reducedMotion) {
   const demos = page.locator('.demo');
-  assert.equal(await demos.count(), 4);
+  assert.deepEqual(await page.locator('.build:has(.demo)').evaluateAll(els => els.map(el => el.id)), Object.keys(projects));
+  assert(await page.locator('.museum img').evaluate(img => img.naturalWidth > 0));
   for (const demo of await demos.all()) {
     const stage = demo.locator('.stage');
     const button = demo.getByRole('button');
@@ -229,6 +256,11 @@ async function checkDemos(page, reducedMotion) {
       assert.equal(await stage.evaluate(el => el.getAnimations({ subtree: true }).length), 0);
     }
     await stage.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(animation => animation.finished)));
+    if (await stage.locator('.awards').count()) {
+      const trophies = await stage.locator('svg').evaluateAll(icons => icons.map(icon => icon.getBBox().height));
+      assert.equal(trophies.length, 3);
+      assert(trophies.every(height => height > 0), 'a Hall of Fame trophy did not render');
+    }
     if (await stage.locator('.lane').count()) {
       const offsets = await stage.locator('.lane').evaluateAll(lanes => lanes.map(lane => {
         const { x, width } = lane.getBoundingClientRect();
@@ -269,6 +301,7 @@ try {
       assert.equal(await character.locator('use').evaluate(el => new URL(el.href.baseVal, el.baseURI).href),
         base + 'assets/sprites.svg#bhargav');
       assert(await character.evaluate(svg => svg.getBBox().width > 0), 'the header character did not render');
+      if (route === '') await checkPortrait(character, reducedMotion);
       // Full Chrome loads tab icons separately from document images.
       const icon = page.locator('link[rel=icon]');
       assert.equal(await icon.evaluate(link => link.href), base + 'assets/golden-fan.svg');
@@ -476,7 +509,7 @@ try {
   assert(await staticPage.locator('.work li').first().isVisible());
   await staticPage.goto(base + 'builds/');
   assert.equal(await staticPage.locator('.demo button:visible').count(), 0);
-  assert.equal(await staticPage.locator('.stage:visible').count(), 4);
+  assert.equal(await staticPage.locator('.stage:visible').count(), Object.keys(projects).length);
   await staticPage.goto(base + 'writings.html');
   await staticPage.waitForURL(base + 'writings/');
   await staticPage.locator('.publication h3 a').click();

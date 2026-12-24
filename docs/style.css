@@ -283,7 +283,7 @@ h1 {
 .section-head a, .quiet { gap: .34rem; font-size: .88rem; font-weight: 490; color: var(--accent); }
 .section-head a:hover, .quiet:hover { color: var(--hover); }
 .work { list-style: none; }
-.work a { display: flex; gap: 1.05rem; align-items: center; padding: .86rem 0; position: relative; }
+.work a { display: flex; gap: 1.05rem; align-items: center; padding: .52rem 0; position: relative; }
 .work li + li { border-top: 1px solid var(--line); }
 .work strong { font-size: 1.03rem; font-weight: 615; letter-spacing: -.029em; }
 .work small { margin-top: .15rem; }
@@ -330,20 +330,23 @@ footer a { gap: .45rem; }
 footer .i-envelope { display: none; }
 
 /* A short, one-shot gesture for each project, also triggered by keyboard focus. */
-.i-syncognito, .i-support-pack, .i-paperpal { overflow: visible; }
+.i-syncognito, .i-pre-ai, .i-support-pack, .i-paperpal { overflow: visible; }
 .earcups { transform-origin: 12px 14px; }
+.brain-spark { transform-origin: 26.5px 4.5px; opacity: 0; }
 .cat-eyes { transform-origin: 12px 14px; }
 .paper-turn { transform-origin: 6px 15px; opacity: 0; }
 .folder-front { transform-origin: 4px 21px; }
 @media (prefers-reduced-motion: no-preference) {
   :is(.work a, .build):is(:hover, :focus-within) {
     --pulse: listen .73s steps(3);
+    --spark: spark .72s steps(4);
     --turn: turn-sheet .77s ease-in-out;
     --blink: blink .7s steps(2);
     --open: open-folder .78s ease-in-out;
     --lift: peek .78s ease-in-out;
   }
   .earcups { animation: var(--pulse, none); }
+  .brain-spark { animation: var(--spark, none); }
   .paper-turn { animation: var(--turn, none); }
   .cat-eyes { animation: var(--blink, none); }
   .folder-front { animation: var(--open, none); }
@@ -351,6 +354,11 @@ footer .i-envelope { display: none; }
   @keyframes listen {
     23%, 65% { transform: scale(1.13, 1.24); }
     43%, 90% { transform: none; }
+  }
+  @keyframes spark {
+    0% { transform: scale(.3); }
+    25%, 65% { opacity: 1; transform: translateY(-2px) scale(1.2); }
+    100% { transform: translateY(-5px) scale(.5); }
   }
   @keyframes turn-sheet {
     0% { opacity: 0; transform: scaleX(.98); }
@@ -440,6 +448,13 @@ nav a:hover, .copy a:hover, #bio-switch button:hover { transition: none; }
     transition: transform .74s cubic-bezier(.28,.03,.22,1), opacity .65s, background-color .65s, box-shadow .65s;
   }
   .harbour .night, .world::after { transition: opacity 1.65s cubic-bezier(.37,0,.36,1); }
+  /* Three 180ms blinks, unevenly spaced. Switch pixel poses without scaling the face. */
+  .i-bhargav use { animation: portrait-blink 20s step-end infinite; }
+  @keyframes portrait-blink {
+    0%, 23.9%, 59.9%, 85.9%, 100% { --eyes-open: 1; --eyes-half: 0; --eyes-closed: 0; }
+    23%, 23.6%, 59%, 59.6%, 85%, 85.6% { --eyes-open: 0; --eyes-half: 1; --eyes-closed: 0; }
+    23.2%, 59.2%, 85.2% { --eyes-open: 0; --eyes-half: 0; --eyes-closed: 1; }
+  }
   .home-link:hover svg { animation: nod .42s steps(6); }
   @keyframes nod {
     34% { transform: translateY(-4px) rotate(-6deg); }

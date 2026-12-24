@@ -103,6 +103,33 @@
 .changed .lane svg { transform: translateX(calc(var(--offset) / var(--length) * 100%)); }
 .changed .track:not(.camera-a) small { color: var(--track); }
 
+/* Pre-AI. The museum entrance opens onto the original three curator awards. */
+.museum { aspect-ratio: 1110 / 642; background: #342952; }
+.museum img { width: 100%; height: auto; display: block; }
+.awards {
+  height: 100%;
+  display: grid;
+  align-content: center;
+  gap: 3cqw;
+  color: #fffaf0;
+  text-align: center;
+  border: 1cqw solid #211834;
+  border-bottom: 3cqw solid #9a5c43;
+  box-shadow: inset 0 2cqw #29203f, inset 0 -1cqw #f4ba73;
+}
+.awards strong { font: 6.4cqw/1 Pixel, monospace; color: #ffda61; }
+.awards ul { display: grid; grid-template-columns: repeat(3, 1fr); list-style: none; }
+.awards li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-inline: 1.25cqw;
+  font: 650 3cqw/1.18 Geist, sans-serif;
+  text-wrap: balance;
+}
+.awards svg { width: 17cqw; height: 18.42cqw; margin-bottom: 2cqw; }
+.awards small { margin-top: auto; padding-top: 1.45cqw; color: #ece0fa; font: 450 2.6cqw/1.3 Geist, sans-serif; }
+
 /* PaperPal. The chat is a capture, paired with the text of its source PDF. */
 .paper { background: #faf7f2; color: #39291e; }
 .paper img { width: 100%; height: auto; display: block; }
@@ -198,6 +225,9 @@
     animation: scan 1.45s;
   }
   .stage > .after, .seen .nudge { animation: reveal .32s ease-out; }
+  .changed .awards svg { animation: reveal .32s ease-out backwards; }
+  .changed .awards li:nth-child(2) svg { animation-delay: .1s; }
+  .changed .awards li:nth-child(3) svg { animation-delay: .2s; }
   .demo:not(.seen):has(button:not([hidden])) .paper img { clip-path: inset(0 0 76%); }
   .seen .paper img { animation: answer 1.1s backwards; }
   .seen .nudge img { animation: appear .5s ease-out; }
@@ -230,6 +260,22 @@
   .build .meta { margin: .65rem 0 .85rem; }
 }
 @media (max-width: 30rem), (48rem < width <= 58rem) {
+  .museum { aspect-ratio: 773 / 701; }
+  .awards { gap: 4cqw; }
+  .awards strong { font-size: 7.6cqw; }
+  .awards ul { grid-template-columns: 1fr; gap: 3cqw; }
+  .awards li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    align-items: end;
+    gap: 1cqw 5cqw;
+    padding-inline: 8cqw;
+    font-size: 4cqw;
+    text-align: left;
+  }
+  .awards svg { grid-row: span 2; margin: 0; }
+  .awards small { align-self: start; font-size: 3.4cqw; margin: 0; padding: 0; }
   .paper { aspect-ratio: 390 / 350; --answer-start: 39%; }
   .excerpt { font-size: 3.9cqw; padding: 6.5cqw; }
   .excerpt > div { font-size: 3.2cqw; padding-bottom: 3cqw; }
