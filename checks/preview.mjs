@@ -50,6 +50,7 @@ await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const base = 'http://127.0.0.1:' + server.address().port + '/portfolio/';
 const external = new Set();
 const fragments = [];
+const verifiedImages = new Set();
 async function checkSkyline(page) {
   const [day, night] = await page.evaluate(() => {
     const strip = document.createElement('canvas');
@@ -101,6 +102,8 @@ async function checkFan(browser) {
     const folds = Array.from({ length: 7 }, (_,i) => base + 'assets/fan/fold-' + (i+1) + '.png');
     assert.deepEqual(await page.evaluate(() => window.fanFrames),
       [...folds, ...folds.slice(0,-1).reverse(), open]);
+    // The animation only starts after all seven frames have decoded.
+    for (const url of folds) verifiedImages.add(url);
     // A long open hold separates gestures. Switching motion off mid-fold
     // must restore the static icon and cancel the remaining frames.
     await page.clock.runFor(9500);
@@ -258,6 +261,14 @@ async function checkProjectIcons(page, reducedMotion) {
 }
 async function checkDemos(page, reducedMotion) {
   const demos = page.locator('.demo');
+  const pictures = await page.locator('.demo picture img').evaluateAll(images =>
+    Promise.all(images.map(async img => {
+      await img.decode();
+      return img.currentSrc;
+    })));
+  const suffix = page.viewportSize().width === 390 ? '-narrow.webp' : '.webp';
+  assert.deepEqual(pictures, ['pre-ai', 'answer'].map(name => base + 'assets/builds/' + name + suffix));
+  for (const url of pictures) verifiedImages.add(url);
   assert.deepEqual(await page.locator('.build:has(.demo)').evaluateAll(els => els.map(el => el.id)), Object.keys(projects));
   assert(await page.locator('#pre-ai h2 svg use').first().evaluate(use => use.getBBox().width > 0));
   assert(await page.locator('.museum').evaluate(frame => {
@@ -305,8 +316,18 @@ try {
   browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || '/usr/bin/google-chrome' });
   const page = await browser.newPage();
   const errors = [];
+  const cancelledImages = new Set();
   page.on('pageerror', error => errors.push(error.message));
-  page.on('requestfailed', req => errors.push(req.url() + ': ' + req.failure()?.errorText));
+  page.on('requestfailed', req => {
+    const reason = req.failure()?.errorText;
+    // Chrome can cancel a desktop fallback when it selects a narrow source,
+    // or a tab icon during navigation. Require proof the exact asset decoded.
+    if (reason === 'net::ERR_ABORTED' && /\.(?:webp|png)$/.test(req.url())) {
+      cancelledImages.add(req.url());
+    } else {
+      errors.push(req.url() + ': ' + reason);
+    }
+  });
   page.on('response', res => { if (res.status() >= 400) errors.push(res.url() + ': ' + res.status()); });
   page.on('request', req => { if (!req.url().startsWith(base)) errors.push('unexpected request: ' + req.url()); });
   await page.addInitScript(() => {
@@ -547,6 +568,9 @@ try {
   }));
   await page.goto(base + 'partial.html');
   assert(await page.locator('#bio-switch').isHidden());
+  for (const url of cancelledImages) {
+    if (!verifiedImages.has(url)) errors.push(url + ': cancelled without a verified decode');
+  }
   assert.deepEqual(errors, []);
   for (const href of external) {
     execFileSync('curl', ['--fail','--silent','--show-error','--location','--retry','2','--max-time','20','--output','/dev/null',href]);
