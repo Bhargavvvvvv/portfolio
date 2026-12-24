@@ -1,59 +1,168 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Software projects by Bhargav Joshi. Try Syncognito to sync cameras and microphones in your browser, or explore Dopamigo, Support Pack and PaperPal.">
   <title>builds · bhargav joshi</title>
   <link rel="canonical" href="https://bhargav-joshi.is-a.dev/builds/">
-  <link rel="icon" href="../assets/favicon.png?v=circle" type="image/png" sizes="64x64">
-  <link rel="stylesheet" href="../style.css?v=syncognito"><script defer src="../site.js?v=guarded"></script>
+  <link rel="icon" href="../assets/locomotive.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/type/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../style.css">
+  <script src="../site.js"></script>
+  <link rel="stylesheet" href="demos.css">
+  <script defer src="demos.js"></script>
 </head>
-<body>
+<body id="top" class="builds">
   <a class="skip" href="#content">Skip to content</a>
-  <header><div class="identity section-title"><h1>builds</h1><small>software projects</small></div>
-  <nav aria-label="Primary"><a href="../">about</a><a href="../builds/" aria-current="page">builds</a><a href="../writings/">writings</a><a href="../journey/">journey</a></nav><button id="theme" type="button" aria-label="Dark theme" aria-pressed="false">☾</button></header>
-  <main id="content" class="projects">
-    <h2 class="section-rule">featured project</h2>
-    <article id="syncognito" class="project-spotlight">
-      <div class="project-copy">
-        <h3>syncognito</h3>
-        <p class="project-lead">forgot to clap? sync your cameras and mics by sound.</p>
-        <p>drop in clips from the same shoot. syncognito lines them up in your browser and flags uncertain matches. fine-tune the timing and export to premiere pro, davinci resolve or final cut pro.</p>
-        <p class="meta">react · typescript · web audio</p>
-        <div class="project-links">
-          <a href="https://trysyncognito.pages.dev/" target="_blank" rel="noopener">try syncognito</a>
-          <a href="https://github.com/Bhargavvvvvv/syncognito" target="_blank" rel="noopener" aria-label="view syncognito on github">view on github</a>
-        </div>
+  <header>
+    <a class="home-link" href="../" aria-label="Bhargav Joshi, home"><svg aria-hidden="true" class="i-bhargav" width="42" height="42"><use href="../assets/sprites.svg#bhargav"/></svg></a>
+    <nav aria-label="Primary">
+      <a href="../">About</a>
+      <a href="../builds/" aria-current="page">Builds<span aria-hidden="true" class="nav-mark"></span></a>
+      <a href="../writings/">Writings</a>
+      <a href="../journey/">Journey</a>
+    </nav>
+    <div class="place"><svg aria-hidden="true" class="i-clock" width="16" height="16"><use href="../assets/sprites.svg#clock"/></svg> Stockholm <time id="local-time"></time></div>
+    <button id="theme" type="button" aria-label="Dark theme" aria-pressed="false" hidden>
+      <span class="sun"></span><span class="cloud"></span><span class="stars"></span>
+    </button>
+  </header>
+  <main id="content">
+    <div class="page-top"><h1>Builds</h1><a href="https://github.com/Bhargavvvvvv" target="_blank" rel="noopener">GitHub <svg aria-hidden="true" class="i-out" width="16" height="16"><use href="../assets/sprites.svg#out"/></svg></a></div>
+    <article id="syncognito" class="build">
+      <div>
+        <h2><svg aria-hidden="true" class="i-syncognito" width="48" height="48" viewBox="0 0 24 24"><use href="../assets/sprites.svg#syncognito"/><use class="earcups" href="../assets/sprites.svg#earcups"/></svg>Syncognito</h2>
+        <p class="meta">React · TypeScript · Web Audio</p>
+        <p>Forgot to clap before a take? Syncognito lines up camera and mic recordings using the sound they share. Fine-tune the timing, then export to Premiere Pro, DaVinci Resolve or Final Cut Pro.</p>
+        <p>In a browser test, it synced 12 overlapping clips from one 1080p video in six seconds.</p>
+        <div class="links"><a href="https://trysyncognito.pages.dev/" target="_blank" rel="noopener">Try Syncognito <svg aria-hidden="true" class="i-out" width="16" height="16"><use href="../assets/sprites.svg#out"/></svg></a><a href="https://github.com/Bhargavvvvvv/syncognito" target="_blank" rel="noopener">Source on GitHub <svg aria-hidden="true" class="i-out" width="16" height="16"><use href="../assets/sprites.svg#out"/></svg></a></div>
       </div>
-      <div class="project-art"><img src="../assets/syncognito.svg" width="382" height="260" alt="syncognito’s masked mascot wearing headphones above two aligned waveforms"></div>
+      <figure class="demo">
+        <div class="stage timeline">
+          <div class="ruler" aria-hidden="true"><span>0s</span><span>3s</span><span>6s</span><span>9s</span><span>12s</span></div>
+          <div class="track camera-a">
+            <div>Camera A<small>Reference</small></div>
+            <div class="lane"><svg aria-hidden="true"><use href="../assets/builds/tracks.svg#a"/></svg></div>
+          </div>
+          <div class="track camera-b">
+            <div>Camera B<small><span class="before">0 ms</span><span class="after">+1375 ms</span></small></div>
+            <div class="lane"><svg aria-hidden="true"><use href="../assets/builds/tracks.svg#b"/></svg></div>
+          </div>
+          <div class="track camera-c">
+            <div>Camera C<small><span class="before">0 ms</span><span class="after">+3000 ms</span></small></div>
+            <div class="lane"><svg aria-hidden="true"><use href="../assets/builds/tracks.svg#c"/></svg></div>
+          </div>
+          <div class="track mic">
+            <div>Field mic<small><span class="before">0 ms</span><span class="after">+4500 ms</span></small></div>
+            <div class="lane"><svg aria-hidden="true"><use href="../assets/builds/tracks.svg#mic"/></svg></div>
+          </div>
+        </div>
+        <figcaption>
+          <span aria-live="polite"><span class="before">3 cameras + 1 mic</span><span class="after">4 tracks in sync</span></span>
+          <button type="button" hidden><span class="before">Sync clips</span><span class="after">Reset clips</span></button>
+        </figcaption>
+      </figure>
     </article>
-    <h2 class="section-rule">other builds</h2>
-    <div class="build-grid">
-      <article class="project-secondary" id="dopamigo">
-        <div><h3>dopamigo</h3><p class="meta">macos focus companion</p></div>
-        <div><p>break an assignment into small steps. when you return, dopamigo restores your notes and links and shows the next action you picked.</p>
-          <p class="meta">electron · react · typescript</p>
-          <a href="https://github.com/Bhargavvvvvv/Dopamigo" target="_blank" rel="noopener" aria-label="view dopamigo on github">view on github</a>
+    <article id="paperpal" class="build">
+      <div>
+        <h2><svg aria-hidden="true" class="i-paperpal" width="48" height="48" viewBox="0 0 24 24"><use href="../assets/sprites.svg#paperpal"/><use class="paper-turn" href="../assets/sprites.svg#paper-turn"/></svg>PaperPal</h2>
+        <p class="meta">Next.js · TypeScript · Flask · LangChain</p>
+        <p>Ask a question about a PDF and see the passages behind the answer. PaperPal uses FAISS to find them and runs Llama 3.1 through Ollama on your laptop. There’s also a focus mode for readers with dyslexia.</p>
+        <div class="links"><a href="https://github.com/Bhargavvvvvv/PaperPal" target="_blank" rel="noopener">Source on GitHub <svg aria-hidden="true" class="i-out" width="16" height="16"><use href="../assets/sprites.svg#out"/></svg></a></div>
+      </div>
+      <figure class="demo">
+        <div class="stage paper">
+          <picture class="before">
+            <source media="(max-width: 30rem), (48rem &lt; width &lt;= 58rem)" srcset="../assets/builds/answer-narrow.webp" width="780" height="700">
+            <img width="1040" height="624" src="../assets/builds/answer.webp" alt="PaperPal chat. How long did it take to sync 12 videos? It took 5.96 seconds to sync 12 full HD videos.">
+          </picture>
+          <div class="after excerpt">
+            <div>Syncognito <span>01</span></div>
+            <strong>Sync benchmarks</strong>
+            <p>Syncognito aligned <mark>12 full HD videos (522 MiB) in 5.96 seconds</mark> on an Apple M4 with 16 GB of RAM. A retry with cached audio took <b>215 ms</b>.</p>
+            <p>All 23 measured starts fell within one frame at 30 fps. The videos came from one recording and the microphones shared a clock. Independent camera clocks remain untested.</p>
+          </div>
         </div>
-      </article>
-      <article class="project-secondary" id="support-pack">
-        <div><h3>support pack</h3><p class="meta">agent skill for support tickets</p></div>
-        <div><p>turn a browser network capture and console log into a support ticket. support pack redacts sensitive data locally and links related events across both files so the support team can trace what happened.</p>
-          <p class="meta">python · claude code · codex</p>
-          <a href="https://github.com/Bhargavvvvvv/support-pack" target="_blank" rel="noopener" aria-label="view support pack on github">view on github</a>
+        <figcaption>
+          <span aria-live="polite"><span class="before">Sample answer</span><span class="after">Benchmarks.pdf</span></span>
+          <button type="button" hidden><span class="before">View passage</span><span class="after">See answer</span></button>
+        </figcaption>
+      </figure>
+    </article>
+    <article id="dopamigo" class="build">
+      <div>
+        <h2><svg aria-hidden="true" class="i-dopamigo" width="48" height="48" viewBox="0 0 24 24"><use href="../assets/sprites.svg#dopamigo"/><use class="cat-eyes" href="../assets/sprites.svg#cat-eyes"/></svg>Dopamigo</h2>
+        <p class="meta">Electron · React · TypeScript</p>
+        <p>Break an assignment into small steps and choose the next thing you want to do. When you come back, Dopamigo opens your notes and links alongside that next step.</p>
+        <div class="links"><a href="https://github.com/Bhargavvvvvv/Dopamigo" target="_blank" rel="noopener">Source on GitHub <svg aria-hidden="true" class="i-out" width="16" height="16"><use href="../assets/sprites.svg#out"/></svg></a></div>
+      </div>
+      <figure class="demo">
+        <div class="stage desktop">
+          <div class="before nudge">
+            <div class="bubble">
+              <strong>Dopamigo</strong>
+              Open the methods section and write one bullet about how access to green space is measured.
+            </div>
+            <img src="../assets/builds/companion.webp" width="364" height="364" alt="">
+          </div>
+          <div class="after workspace">
+            <strong>Where you left off</strong>
+            <div>Urban green spaces literature review</div>
+            <ul>
+              <li><s>Write the review question</s></li>
+              <li>Compare how two studies measure green-space access</li>
+              <li>Draft a short methods comparison</li>
+              <li>Note one gap for the discussion</li>
+            </ul>
+          </div>
         </div>
-      </article>
-      <article class="project-secondary" id="paperpal">
-        <div><h3>paperpal</h3><p class="meta">local research assistant</p></div>
-        <div><p>ask questions about a research pdf with llama 3.1 running locally through ollama. paperpal finds relevant passages with faiss and includes a dyslexia focus mode for reading.</p>
-          <p class="meta">next.js · typescript · flask · langchain</p>
-          <a href="https://github.com/Bhargavvvvvv/PaperPal" target="_blank" rel="noopener" aria-label="view paperpal on github">view on github</a>
+        <figcaption>
+          <span aria-live="polite"><span class="before">Desktop reminder</span><span class="after">1 of 4 steps done</span></span>
+          <button type="button" hidden><span class="before">Bring me back</span><span class="after">Show reminder</span></button>
+        </figcaption>
+      </figure>
+    </article>
+    <article id="support-pack" class="build">
+      <div>
+        <h2><svg aria-hidden="true" class="i-support-pack" width="48" height="48" viewBox="0 0 24 24"><use href="../assets/sprites.svg#support-pack"/><use class="folder-file" href="../assets/sprites.svg#folder-file"/><use class="folder-front" href="../assets/sprites.svg#folder-front"/></svg>Support Pack</h2>
+        <p class="meta">Python · Claude Code · Codex</p>
+        <p>Give it a browser network capture and a console log. Support Pack removes sensitive data locally, then matches events across both files so the support team can trace the problem.</p>
+        <div class="links"><a href="https://github.com/Bhargavvvvvv/support-pack" target="_blank" rel="noopener">Source on GitHub <svg aria-hidden="true" class="i-out" width="16" height="16"><use href="../assets/sprites.svg#out"/></svg></a></div>
+      </div>
+      <figure class="demo">
+        <div class="stage support">
+          <div class="before trace">
+            <div class="filename">checkout.har <span>+</span> console.ndjson</div>
+            <ol>
+              <li><time>10:00:00</time><b>H1</b> POST <em>504</em></li>
+              <li><time>10:00:03</time><b>C1</b> warn <em>retry</em></li>
+              <li><time>10:00:04</time><b>H2</b> POST <em>200</em></li>
+            </ol>
+            <div class="match">customer_01 <span>→</span> H1, C1, H2</div>
+          </div>
+          <div class="after ticket">
+            <div class="filename">ticket.md</div>
+            <strong>Support request</strong>
+            <p>H1: POST host_01 / path_01 returned 504.</p>
+            <b>Correlated evidence</b>
+            <div>request_01: H1, C1.<br>customer_01: H1, H2, C1.</div>
+            <p>Can you check the server-side outcome for the attached events?</p>
+          </div>
         </div>
-      </article>
-    </div>
+        <figcaption>
+          <span aria-live="polite"><span class="before">Sample checkout</span><span class="after">Ticket excerpt</span></span>
+          <button type="button" hidden><span class="before">View ticket</span><span class="after">View trace</span></button>
+        </figcaption>
+      </figure>
+    </article>
   </main>
-  <footer><span>Stockholm <time id="local-time"></time></span><div><a href="https://github.com/Bhargavvvvvv" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg width="22" height="22" aria-hidden="true" focusable="false"><use href="../assets/footer-icons.svg#github"/></svg></a><a href="mailto:bhargavjoshie@gmail.com" aria-label="Email" title="Email"><svg width="22" height="22" aria-hidden="true" focusable="false"><use href="../assets/footer-icons.svg#email"/></svg></a><a href="../privacy/" aria-label="privacy" title="privacy"><svg width="22" height="22" aria-hidden="true" focusable="false"><use href="../assets/footer-icons.svg#privacy"/></svg></a></div></footer>
+  <footer>
+    <a class="signature" href="./" aria-label="Bhargav Joshi, back to top"><svg aria-hidden="true" width="133" height="80.5"><use href="../assets/sprites.svg#signature"/></svg></a>
+    <a href="https://github.com/Bhargavvvvvv" target="_blank" rel="noopener">GitHub</a>
+    <a href="mailto:bhargavjoshie@gmail.com"><svg aria-hidden="true" class="i-envelope" width="18" height="18"><use href="../assets/sprites.svg#envelope"/></svg>Email</a>
+    <a href="../privacy/">Privacy</a>
+  </footer>
 </body>
 </html>

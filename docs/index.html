@@ -1,57 +1,142 @@
- <!doctype html>
- <html lang="en" class="dark">
- <head>
-   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-   <meta name="description" content="Bhargav Joshi’s portfolio. AI engineering, research and student life in Stockholm.">
-   <title>about · bhargav joshi</title>
-   <link rel="canonical" href="https://bhargav-joshi.is-a.dev/">
-  <link rel="icon" href="./assets/favicon.png?v=circle" type="image/png" sizes="64x64">
-  <link rel="stylesheet" href="./style.css?v=routes"><script defer src="./site.js?v=activity-time"></script>
- </head>
- <body>
-   <a class="skip" href="#content">Skip to content</a>
-   <header><a class="identity" href="./"><span>bhargav joshi<span class="period">.</span></span><small>AI engineer</small></a>
-   <nav aria-label="Primary"><a href="./" aria-current="page">about</a><a href="./builds/">builds</a><a href="./writings/">writings</a><a href="./journey/">journey</a></nav><button id="theme" type="button" aria-label="Dark theme" aria-pressed="false">☾</button></header>
-   <main id="content">
-<div class="about-layout">
-  <div>
-    <section>
-      <div class="section-head"><h2>Bio</h2><div id="bio-switch" hidden><button aria-pressed="true" data-length="short">Default</button><button aria-pressed="false" data-length="long">Long</button></div></div>
-      <div id="short">
-        <p>Hi, I’m Bhargav, an <strong>AI engineer</strong> studying <strong>data science at KTH</strong> in Stockholm. I build tools that help people find answers in their own documents.</p>
-        <p>At <strong>SIWI</strong>, I’m working on a water diplomacy simulation where participants represent two countries and negotiate as their delegates. At <strong>KTH AI Society</strong>, I work on AI-assisted exam generation for Tanzanian teachers. <a href="./journey/">Explore my journey.</a></p>
-        <p>Outside engineering, I lead a videography team at <strong>THS Armada</strong> and edit footage for <strong>KTH Formula Student</strong>. You can reach me by <a href="mailto:bhargavjoshie@gmail.com">email</a>.</p>
+  <meta name="description" content="Bhargav Joshi’s portfolio. AI engineering, research and student life in Stockholm.">
+  <title>about · bhargav joshi</title>
+  <link rel="canonical" href="https://bhargav-joshi.is-a.dev/">
+  <link rel="icon" href="./assets/locomotive.svg" type="image/svg+xml">
+  <link rel="preload" href="./assets/type/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/type/spectral-medium.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./site.js"></script>
+  <script defer src="./waterfront.js"></script>
+  <script defer src="./seasons.js"></script>
+  <script defer src="./harbour.js"></script>
+</head>
+<body id="top" class="about">
+  <a class="skip" href="#content">Skip to content</a>
+  <header>
+    <a class="home-link" href="./" aria-label="Bhargav Joshi, home"><svg aria-hidden="true" class="i-bhargav" width="42" height="42"><use href="./assets/sprites.svg#bhargav"/></svg></a>
+    <nav aria-label="Primary">
+      <a href="./" aria-current="page">About<span aria-hidden="true" class="nav-mark"></span></a>
+      <a href="./builds/">Builds</a>
+      <a href="./writings/">Writings</a>
+      <a href="./journey/">Journey</a>
+    </nav>
+    <div class="place"><svg aria-hidden="true" class="i-clock" width="16" height="16"><use href="./assets/sprites.svg#clock"/></svg> Stockholm <time id="local-time"></time></div>
+    <button id="theme" type="button" aria-label="Dark theme" aria-pressed="false" hidden>
+      <span class="sun"></span><span class="cloud"></span><span class="stars"></span>
+    </button>
+  </header>
+  <main id="content">
+    <div class="mount">
+      <figure class="harbour" aria-label="A vintage Indian train passes Stockholm harbour behind a windswept meadow">
+        <div class="viewport">
+          <div class="world">
+            <img src="./assets/summer.webp" class="day" alt="Stockholm’s old town across the water" fetchpriority="high">
+            <img src="./assets/dusk.webp" class="dusk" alt="" hidden>
+            <canvas class="night" width="2172" height="724" aria-hidden="true"></canvas>
+            <img src="./assets/vapor.webp" class="clouds" alt="" hidden>
+            <img src="./assets/express.webp" class="railcar" alt="" hidden>
+            <img src="./assets/meadow.webp" class="field" alt="" hidden>
+            <img src="./assets/cosmos.webp" class="cosmos" alt="" hidden>
+            <img src="./assets/vessels.webp" class="vessels" alt="" hidden>
+            <canvas class="waterfront" width="1449" height="483" aria-hidden="true"></canvas>
+            <canvas class="foreground" aria-hidden="true"></canvas>
+            <canvas class="weather" aria-hidden="true"></canvas>
+            <button type="button" class="playback" aria-label="Pause train" aria-describedby="route" hidden></button>
+            <button type="button" class="meadow" aria-label="Scatter petals" hidden></button>
+          </div>
+        </div>
+        <button type="button" class="expand" hidden title="Enlarge landscape" aria-label="Enlarge landscape"><svg aria-hidden="true" class="i-expand" width="18" height="18"><use href="./assets/sprites.svg#expand"/></svg><svg aria-hidden="true" class="i-close" width="18" height="18"><use href="./assets/sprites.svg#close"/></svg></button>
+      </figure>
+    </div>
+    <dialog aria-label="Stockholm panorama" aria-describedby="route" id="panorama">
+      <div class="legend">
+        <span id="route">India → Sweden</span>
+        <span class="pan-help">Swipe to explore</span>
       </div>
-      <div id="long" hidden><p>I studied information technology at the University of Mumbai. At Merkle, I automated checks on survey datasets, then joined Infosys to build data validation tools and REST APIs.</p>
-      <p>I’m now pursuing a master’s in data science at KTH. At the Stockholm International Water Institute, I design workshop sessions that model how countries negotiate over water. Participants take on roles in two national delegations, and a facilitator guides the talks. The player adviser draws on handbook passages and each player’s role to answer negotiation questions.</p>
-      <p>At KTH AI Society, I work on document retrieval and exam generation for Tanzanian teachers. On my own time, I built <a href="./builds/#paperpal">PaperPal</a> to let readers ask questions about research papers on their own laptop.</p>
-      <p>I also lead six videographers at THS Armada, edit videos for KTH Formula Student, and help international students settle into Stockholm.</p></div>
-
-    </section>
-    <p><a href="./assets/Resume_Bhargav.pdf" target="_blank" rel="noopener">resume</a></p>
-    <section><h2 class="highlight-heading">Highlights</h2><ul class="highlights">
-      <li>I built <a href="./builds/#syncognito">Syncognito</a> to sync cameras and mics by sound. In a browser test, it aligned 12 overlapping clips from one 1080p video in six seconds.</li>
-      <li>At <strong>SIWI</strong>, I helped design a simulation of real-world water negotiations between two national delegations.</li>
-      <li>At <strong>KTH AI Society</strong>, I improved retrieval accuracy by 40% for educational content.</li>
-    </ul></section>
-    <figure><img class="portrait" src="./assets/portrait-placeholder.svg?v=full-name" alt="Blue shoreline illustration signed bhargav joshi"></figure>
-  </div>
-  <aside>
-  <section><h2 class="activity-heading">GitHub activity <img src="./assets/favicon.png?v=circle" alt="" width="19" height="19"></h2>
-<!-- github-activity:start -->
-<a href="https://github.com/Bhargavvvvvv" target="_blank" rel="noopener"><img class="calendar" src="./assets/activity.svg" alt="GitHub contribution calendar, 26 Jul 2026 – 09 Dec 2026"></a><small>26 Jul 2026 – 09 Dec 2026</small>
-<h3 class="recent">recent activity</h3>
-<ul id="activity">
-<li><a href="https://github.com/Bhargavvvvvv/portfolio" target="_blank" rel="noopener">merged into main <small>Bhargavvvvvv/portfolio · <time datetime="2026-12-09T20:18:55Z">09 Dec 2026, 20:18 UTC</time></small></a></li>
-<li><a href="https://github.com/Bhargavvvvvv/support-pack" target="_blank" rel="noopener">created branch main <small>Bhargavvvvvv/support-pack · <time datetime="2026-12-09T19:39:56Z">09 Dec 2026, 19:39 UTC</time></small></a></li>
-<li><a href="https://github.com/Bhargavvvvvv/skill-scout" target="_blank" rel="noopener">created branch main <small>Bhargavvvvvv/skill-scout · <time datetime="2026-12-09T18:32:11Z">09 Dec 2026, 18:32 UTC</time></small></a></li>
-</ul>
-<!-- github-activity:end -->
-</section>
-  <section><h2>Latest writing</h2><a class="paper-link" href="./writings/cryptocurrency-price-analysis/">Cryptocurrency Price Analysis Using Machine Learning and Artificial Intelligence</a><small>IJCRT · June 2021</small></section><footer><span>Stockholm <time id="local-time"></time></span><div><a href="https://github.com/Bhargavvvvvv" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg width="22" height="22" aria-hidden="true" focusable="false"><use href="./assets/footer-icons.svg#github"/></svg></a><a href="mailto:bhargavjoshie@gmail.com" aria-label="Email" title="Email"><svg width="22" height="22" aria-hidden="true" focusable="false"><use href="./assets/footer-icons.svg#email"/></svg></a><a href="./privacy/" aria-label="privacy" title="privacy"><svg width="22" height="22" aria-hidden="true" focusable="false"><use href="./assets/footer-icons.svg#privacy"/></svg></a></div></footer></aside>
-</div></main>
-
- </body>
- </html>
+    </dialog>
+    <div class="intro columns">
+      <section class="profile">
+        <h1>Bhargav Joshi</h1>
+        <div id="short" class="copy">
+          <p>I’m an AI engineer in Stockholm, working on my master’s in data science at <a href="./journey/#kth">KTH</a>.</p>
+          <p>At <a href="./journey/#siwi">SIWI</a>, I’m building a simulation of how countries negotiate over water. At <a href="./journey/#society">KTH AI Society</a>, I help teachers in Tanzania turn course notes into exams.</p>
+          <p>I also lead six videographers at THS Armada and edit footage for KTH Formula Student.</p>
+        </div>
+        <div id="long" class="copy" hidden>
+          <p>I studied information technology at the University of Mumbai. At Merkle, I automated checks on survey data. I later joined Infosys to build data validation tools and REST APIs.</p>
+          <p>Now I’m studying for a master’s in data science at KTH in Stockholm. At the <a href="./journey/#siwi">Stockholm International Water Institute</a>, I help design workshops where two countries negotiate over water. I’m building an adviser that answers delegates’ questions using their briefings and the handbook.</p>
+          <p>At <a href="./journey/#society">KTH AI Society</a>, I work on tools that let Tanzanian teachers turn their course materials into exams. We improved retrieval accuracy by 40%.</p>
+          <p>I lead six videographers at THS Armada, edit footage for KTH Formula Student, and help international students settle into Stockholm. I also made <a href="./builds/#syncognito">Syncognito</a> for anyone who’s ever forgotten to clap before a take.</p>
+        </div>
+        <div class="links socials">
+          <a href="mailto:bhargavjoshie@gmail.com"><svg aria-hidden="true" class="i-envelope" width="18" height="18"><use href="./assets/sprites.svg#envelope"/></svg>Email</a>
+          <a href="https://github.com/Bhargavvvvvv" target="_blank" rel="noopener"><svg aria-hidden="true" class="i-github" width="19" height="19"><use href="./assets/footer-icons.svg#github"/></svg>GitHub</a>
+          <a href="./assets/Resume_Bhargav.pdf" target="_blank" rel="noopener"><svg aria-hidden="true" class="i-doc" width="18" height="18"><use href="./assets/sprites.svg#doc"/></svg>Resume</a>
+          <div id="bio-switch" hidden>
+            <button type="button" data-length="long" aria-expanded="false" aria-controls="long">More<span> about me</span> <svg aria-hidden="true" class="i-next" width="14" height="14"><use href="./assets/sprites.svg#next"/></svg></button>
+            <button type="button" data-length="short" aria-expanded="true" aria-controls="long" hidden>Show less <svg aria-hidden="true" class="i-next" width="14" height="14"><use href="./assets/sprites.svg#next"/></svg></button>
+          </div>
+        </div>
+      </section>
+      <section class="featured">
+        <div class="section-head"><h2>Selected builds</h2><a class="quiet" href="./builds/">View all <svg aria-hidden="true" class="i-arrow" width="16" height="16"><use href="./assets/sprites.svg#arrow"/></svg></a></div>
+        <ul class="work" role="list">
+        <li><a href="./builds/#syncognito">
+          <svg aria-hidden="true" class="i-syncognito" width="40" height="40" viewBox="0 0 24 24"><use href="./assets/sprites.svg#syncognito"/><use class="earcups" href="./assets/sprites.svg#earcups"/></svg>
+          <span><strong>Syncognito</strong><small>Sync cameras and mics by sound</small></span>
+          <svg aria-hidden="true" class="i-next" width="16" height="16"><use href="./assets/sprites.svg#next"/></svg>
+        </a></li>
+        <li><a href="./builds/#paperpal">
+          <svg aria-hidden="true" class="i-paperpal" width="40" height="40" viewBox="0 0 24 24"><use href="./assets/sprites.svg#paperpal"/><use class="paper-turn" href="./assets/sprites.svg#paper-turn"/></svg>
+          <span><strong>PaperPal</strong><small>Ask questions about research papers</small></span>
+          <svg aria-hidden="true" class="i-next" width="16" height="16"><use href="./assets/sprites.svg#next"/></svg>
+        </a></li>
+        <li><a href="./builds/#dopamigo">
+          <svg aria-hidden="true" class="i-dopamigo" width="40" height="40" viewBox="0 0 24 24"><use href="./assets/sprites.svg#dopamigo"/><use class="cat-eyes" href="./assets/sprites.svg#cat-eyes"/></svg>
+          <span><strong>Dopamigo</strong><small>A focus companion for macOS</small></span>
+          <svg aria-hidden="true" class="i-next" width="16" height="16"><use href="./assets/sprites.svg#next"/></svg>
+        </a></li>
+        <li><a href="./builds/#support-pack">
+          <svg aria-hidden="true" class="i-support-pack" width="40" height="40" viewBox="0 0 24 24"><use href="./assets/sprites.svg#support-pack"/><use class="folder-file" href="./assets/sprites.svg#folder-file"/><use class="folder-front" href="./assets/sprites.svg#folder-front"/></svg>
+          <span><strong>Support Pack</strong><small>Turn browser logs into support tickets</small></span>
+          <svg aria-hidden="true" class="i-next" width="16" height="16"><use href="./assets/sprites.svg#next"/></svg>
+        </a></li>
+        </ul>
+      </section>
+    </div>
+    <div class="columns notebook" id="now">
+      <section class="now copy">
+        <div class="section-head"><h2>What I’m working on</h2></div>
+        <p>I’ve been testing how much sound it takes to sync a shoot. In the <a href="./builds/#syncognito">Syncognito demo</a>, the mic goes silent for 4.4 seconds out of nine. It still lines up with all three cameras.</p>
+      </section>
+      <section>
+        <div class="section-head"><h2>Latest writing</h2></div>
+        <a class="article-link" href="./writings/cryptocurrency-price-analysis/"><span>Cryptocurrency Price Analysis Using Machine Learning and Artificial Intelligence</span> <svg aria-hidden="true" class="i-arrow" width="18" height="18"><use href="./assets/sprites.svg#arrow"/></svg></a>
+        <p class="meta">IJCRT · June 2021</p>
+      </section>
+      <section class="activity">
+        <div class="section-head"><h2>GitHub activity</h2><a href="https://github.com/Bhargavvvvvv" target="_blank" rel="noopener">@Bhargavvvvvv <svg aria-hidden="true" class="i-out" width="16" height="16"><use href="./assets/sprites.svg#out"/></svg></a></div>
+        <a href="https://github.com/Bhargavvvvvv" target="_blank" rel="noopener"><img class="calendar" src="./assets/activity.svg" alt="GitHub contribution calendar"></a>
+        <small class="calendar-period">09 Aug 2026 – 24 Dec 2026</small>
+      </section>
+      <section class="history">
+        <div class="section-head"><h2>Journey</h2><a class="quiet" href="./journey/">Full journey <svg aria-hidden="true" class="i-arrow" width="16" height="16"><use href="./assets/sprites.svg#arrow"/></svg></a></div>
+        <a href="./journey/#siwi"><span>Stockholm International Water Institute</span><small>AI System Designer Intern</small></a>
+        <a href="./journey/#society"><span>KTH AI Society</span><small>AI Engineer</small></a>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <a class="signature" href="./" aria-label="Bhargav Joshi, back to top"><svg aria-hidden="true" width="133" height="80.5"><use href="./assets/sprites.svg#signature"/></svg></a>
+    <a href="https://github.com/Bhargavvvvvv" target="_blank" rel="noopener">GitHub</a>
+    <a href="mailto:bhargavjoshie@gmail.com"><svg aria-hidden="true" class="i-envelope" width="18" height="18"><use href="./assets/sprites.svg#envelope"/></svg>Email</a>
+    <a href="./privacy/">Privacy</a>
+  </footer>
+</body>
+</html>
