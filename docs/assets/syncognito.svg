@@ -1,0 +1,77 @@
+<?xml version="1.0"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 382 260" fill="none" stroke="#111310" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(24 4)">
+    <defs>
+      <g id="ear">
+        <path d="M98 68C71 63 65 82 69 102c3 15 11 19 29 15" fill="#86817e"/>
+        <path d="M91 77c-14-1-16 7-14 17" stroke="#ece9db" stroke-width="3"/>
+        <rect x="83" y="61" width="24" height="62" rx="11" fill="#343630" transform="rotate(-8 95 92)"/>
+      </g>
+      <path id="paw" d="M101 142q-2-20 12-20 7-7 15 0 12-2 14 13c1 16-11 18-14 13-2 9-14 8-16 0q-10 5-11-6Z"/>
+    </defs>
+    <g stroke="#98c846" stroke-width="3.5">
+      <path d="m52 71-19-3m24-11L42 45m26 1-7-16"/>
+      <path d="M269 30q1 14 12 16-11 2-12 15-3-13-13-15 10-2 13-16Z" fill="#98c846" stroke-width="2"/>
+      <path d="M291 64v10m-5-5h10" stroke-width="2.5"/>
+    </g>
+    <path d="M257 107c45-4 35 33 16 22-12-7 4-20 26-11l16 7" stroke="#92968e" stroke-width="3"/>
+    <path d="m307 116 11 5-3 8-11-5Z" fill="#92968e" stroke="#92968e" stroke-width="2"/>
+    <path d="m317 125 9 4" stroke="#92968e" stroke-width="3"/>
+    <g>
+      <path d="M79 88C76-19 255-19 255 88h-14C236 1 98 1 93 88Z" fill="#595a56" stroke="#92968e" stroke-width="2.5"/>
+      <path d="M94 61C107 7 221-2 240 61" stroke="#101210" stroke-width="13"/>
+      <use href="#ear"/>
+      <use href="#ear" transform="translate(334 0) scale(-1 1)"/>
+      <path d="M91 135C87 60 112 26 167 26s80 34 76 109Z" fill="#bef768"/>
+      <path d="M107 74q8-30 38-35" stroke="#e6ffb5" stroke-width="5"/>
+      <path d="M101 89c1-35 42-24 66-24s65-11 66 24c1 19-9 31-28 31-21 0-27-12-38-12s-17 12-38 12c-19 0-29-12-28-31Z" fill="#171915"/>
+      <g stroke="none">
+        <g>
+          <ellipse cx="139" cy="91" rx="18" ry="21" fill="#fffeef"/>
+          <g>
+            <ellipse cx="140" cy="92" rx="9" ry="13" fill="#131512"/>
+            <circle cx="143" cy="87" r="2.7" fill="white"/>
+          </g>
+        </g>
+        <g>
+          <ellipse cx="195" cy="91" rx="18" ry="21" fill="#fffeef"/>
+          <g>
+            <ellipse cx="196" cy="92" rx="9" ry="13" fill="#131512"/>
+            <circle cx="199" cy="87" r="2.7" fill="white"/>
+          </g>
+        </g>
+      </g>
+      <path d="M161 119q6 7 13-1" stroke-width="3.3"/>
+    </g>
+  </g>
+  <rect x="4" y="139" width="374" height="115" rx="18" fill="#1d1f1b" stroke="#585b54" stroke-width="2"/>
+  <g transform="translate(24 4)">
+    <g>
+      <use href="#paw" fill="#bef768" stroke-width="3.3"/>
+      <path d="m112 148-1-10m17 10-1-10" stroke-width="2.7"/>
+    </g>
+    <g transform="translate(334 0) scale(-1 1)">
+      <use href="#paw" fill="#bef768" stroke-width="3.3"/>
+      <path d="m112 148-1-10m17 10-1-10" stroke-width="2.7"/>
+    </g>
+  </g>
+  <defs>
+    <path id="sound" d="M26 -3v6M32 -6v12M38 -9v18M44 -5v10M50 -3v6M56 -7v14M62 -12v24M68 -16v32M74 -10v20M80 -5v10M86 -8v16M92 -4v8M98 -2v4M104 -5v10M110 -3v6M116 -6v12M122 -10v20M128 -12v24M134 -6v12M140 -3v6M146 -6v12M152 -11v22M158 -15v30M164 -9v18M170 -16v32M176 -10v20M182 -6v12M188 -3v6M194 -7v14M200 -3v6M206 -2v4M212 -5v10M218 -10v20M224 -8v16M230 -12v24M236 -6v12M242 -4v8M248 -6v12M254 -3v6M260 -2v4M266 -6v12M272 -11v22M278 -7v14M284 -14v28M290 -9v18M296 -5v10M302 -2v4M308 -5v10M314 -4v8M320 -3v6M326 -6v12M332 -9v18M338 -5v10M344 -2v4M350 -4v8M356 -2v4"/>
+    <clipPath id="late">
+      <rect x="68" y="202" width="300" height="42"/>
+    </clipPath>
+  </defs>
+  <rect x="16" y="156" width="310" height="38" rx="7" fill="#303d25" stroke="none"/>
+  <rect x="68" y="201" width="298" height="38" rx="7" fill="#383046" stroke="none"/>
+  <clipPath id="early">
+    <rect x="16" y="156" width="310" height="38"/>
+  </clipPath>
+  <g clip-path="url(#early)">
+    <use href="#sound" y="175" stroke="#bef768"/>
+  </g>
+  <g clip-path="url(#late)">
+    <use href="#sound" y="220" stroke="#cab2ff"/>
+  </g>
+  <path d="M207 157v88" stroke="#fffef5" stroke-width="2"/>
+  <path d="M200 152h14v5l-7 7-7-7Z" stroke="none" fill="#fffef5"/>
+</svg>

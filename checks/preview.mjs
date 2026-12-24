@@ -11,7 +11,7 @@ const titles = { '': 'about', [paper]: 'cryptocurrency price analysis' };
 const fileForPath = path => !path || path.endsWith('/') ? path + 'index.html' : path;
 const inventory = [
   ...routes.map(fileForPath), ...sections.map(name => name + '.html'), 'redirect.js', '.nojekyll', 'CNAME', 'site.js', 'style.css',
-  'journey.css', 'assets/activity.svg', 'assets/footer-icons.svg', 'assets/dopamigo.png', 'assets/favicon.png', 'assets/portrait-placeholder.svg', 'assets/Resume_Bhargav.pdf'
+  'journey.css', 'assets/activity.svg', 'assets/footer-icons.svg', 'assets/dopamigo.png', 'assets/syncognito.svg', 'assets/favicon.png', 'assets/portrait-placeholder.svg', 'assets/Resume_Bhargav.pdf'
 ];
 const files = await readdir('docs', { recursive: true, withFileTypes: true });
 assert.deepEqual(files.filter(f => !f.isDirectory()).map(f =>
