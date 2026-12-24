@@ -103,11 +103,14 @@
 .changed .lane svg { transform: translateX(calc(var(--offset) / var(--length) * 100%)); }
 .changed .track:not(.camera-a) small { color: var(--track); }
 
-/* Pre-AI. The museum entrance opens onto the original three curator awards. */
-.museum { aspect-ratio: 1110 / 642; background: #342952; }
+/* The selected capture sizes both views, even while the trophies are visible. */
+.museum { aspect-ratio: auto; background: #342952; }
+.museum picture { display: block; }
 .museum img { width: 100%; height: auto; display: block; }
+.changed .museum picture { visibility: hidden; }
 .awards {
-  height: 100%;
+  position: absolute;
+  inset: 0;
   display: grid;
   align-content: center;
   gap: 3cqw;
@@ -118,7 +121,7 @@
   box-shadow: inset 0 2cqw #29203f, inset 0 -1cqw #f4ba73;
 }
 .awards strong { font: 6.4cqw/1 Pixel, monospace; color: #ffda61; }
-.awards ul { display: grid; grid-template-columns: repeat(3, 1fr); list-style: none; }
+.awards ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; }
 .awards li {
   display: flex;
   flex-direction: column;
@@ -260,7 +263,6 @@
   .build .meta { margin: .65rem 0 .85rem; }
 }
 @media (max-width: 30rem), (48rem < width <= 58rem) {
-  .museum { aspect-ratio: 773 / 701; }
   .awards { gap: 4cqw; }
   .awards strong { font-size: 7.6cqw; }
   .awards ul { grid-template-columns: 1fr; gap: 3cqw; }

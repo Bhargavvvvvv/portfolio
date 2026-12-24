@@ -4,6 +4,8 @@ import { readdir, readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { chromium } from 'playwright-core';
 
+execFileSync(process.execPath, ['scripts/asset-versions.mjs', '--check'], { stdio: 'inherit' });
+
 const sections = ['builds', 'writings', 'journey', 'privacy'];
 const paper = 'writings/cryptocurrency-price-analysis/';
 const routes = ['', ...sections.map(name => name + '/'), paper];
@@ -233,6 +235,8 @@ async function checkProjectIcons(page, reducedMotion) {
   assert.deepEqual(ids, Object.keys(projects));
   for (const [i, id] of ids.entries()) {
     const row = rows.nth(i);
+    assert(await row.locator('svg').first().evaluate(svg => svg.querySelector('use').getBBox().width > 0),
+      id + ' is missing its project icon');
     await row.hover();
     const names = await row.locator('svg').first().evaluate(svg =>
       svg.getAnimations({subtree:true}).map(a => a.animationName).sort());
@@ -242,7 +246,13 @@ async function checkProjectIcons(page, reducedMotion) {
 async function checkDemos(page, reducedMotion) {
   const demos = page.locator('.demo');
   assert.deepEqual(await page.locator('.build:has(.demo)').evaluateAll(els => els.map(el => el.id)), Object.keys(projects));
-  assert(await page.locator('.museum img').evaluate(img => img.naturalWidth > 0));
+  assert(await page.locator('#pre-ai h2 svg use').first().evaluate(use => use.getBBox().width > 0));
+  assert(await page.locator('.museum').evaluate(frame => {
+    const img = frame.querySelector('img');
+    const box = frame.getBoundingClientRect();
+    const image = img.getBoundingClientRect();
+    return img.naturalWidth > 0 && ['left', 'top', 'right', 'bottom'].every(edge => Math.abs(box[edge] - image[edge]) < 1);
+  }), 'the museum entrance must fit the frame without clipping');
   for (const demo of await demos.all()) {
     const stage = demo.locator('.stage');
     const button = demo.getByRole('button');
@@ -257,6 +267,9 @@ async function checkDemos(page, reducedMotion) {
     }
     await stage.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(animation => animation.finished)));
     if (await stage.locator('.awards').count()) {
+      const awards = await stage.locator('.awards').boundingBox();
+      assert(Math.abs(awards.width - box.width) < 1 && Math.abs(awards.height - box.height) < 1,
+        'the entrance and Hall of Fame must share one frame');
       const trophies = await stage.locator('svg').evaluateAll(icons => icons.map(icon => icon.getBBox().height));
       assert.equal(trophies.length, 3);
       assert(trophies.every(height => height > 0), 'a Hall of Fame trophy did not render');
@@ -298,8 +311,8 @@ try {
       assert(await page.locator('main#content').isVisible());
       assert(await page.locator('.signature svg').isVisible());
       const character = page.locator('.home-link svg');
-      assert.equal(await character.locator('use').evaluate(el => new URL(el.href.baseVal, el.baseURI).href),
-        base + 'assets/sprites.svg#bhargav');
+      const portrait = new URL(await character.locator('use').getAttribute('href'), page.url());
+      assert.equal(portrait.pathname + portrait.hash, '/portfolio/assets/sprites.svg#bhargav');
       assert(await character.evaluate(svg => svg.getBBox().width > 0), 'the header character did not render');
       if (route === '') await checkPortrait(character, reducedMotion);
       // Full Chrome loads tab icons separately from document images.
