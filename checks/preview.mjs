@@ -11,6 +11,7 @@ const titles = { '': 'about', [paper]: 'cryptocurrency price analysis' };
 const fileForPath = path => !path || path.endsWith('/') ? path + 'index.html' : path;
 const inventory = [
   ...routes.map(fileForPath), ...sections.map(name => name + '.html'), 'redirect.js', '.nojekyll', 'CNAME', 'site.js', 'style.css',
+  ...Array.from({ length: 7 }, (_,i) => 'assets/fan/fold-' + (i+1) + '.png'),
   'builds/demos.css', 'builds/demos.js', 'assets/builds/tracks.svg',
   'assets/builds/answer.webp', 'assets/builds/answer-narrow.webp', 'assets/builds/companion.webp',
   'harbour.js', 'waterfront.js', 'seasons.js', 'assets/summer.webp', 'assets/dusk.webp',
@@ -72,6 +73,40 @@ async function checkGrassMotion(page) {
     const canvas = document.querySelector('.foreground');
     return canvas.getContext('2d').getImageData(0, canvas.height * .95, canvas.width, 1).data.join() !== before;
   }, grass, { timeout: 3000 });
+}
+async function checkFan(browser) {
+  const page = await browser.newPage({ reducedMotion: 'no-preference' });
+  const open = base + 'assets/golden-fan.svg';
+  try {
+    await page.clock.install({ time: new Date(2026, 0, 1) });
+    await page.clock.pauseAt(new Date(2026, 0, 1, 0, 0, 1));
+    await page.goto(base + paper, { waitUntil: 'networkidle' });
+    const icon = page.locator('link[rel=icon]');
+    await icon.evaluate(link => {
+      window.fanFrames = [];
+      new MutationObserver(() => window.fanFrames.push(link.href))
+        .observe(link, { attributes:true, attributeFilter:['href'] });
+    });
+    await page.clock.runFor(4500);
+    const folds = Array.from({ length: 7 }, (_,i) => base + 'assets/fan/fold-' + (i+1) + '.png');
+    assert.deepEqual(await page.evaluate(() => window.fanFrames),
+      [...folds, ...folds.slice(0,-1).reverse(), open]);
+    // A long open hold separates gestures. Switching motion off mid-fold
+    // must restore the static icon and cancel the remaining frames.
+    await page.clock.runFor(9500);
+    assert.equal(await icon.evaluate(el => el.href), open);
+    await page.clock.runFor(1400);
+    assert.notEqual(await icon.evaluate(el => el.href), open);
+    await page.emulateMedia({ reducedMotion:'reduce' });
+    // The browser delivers the media query change outside the virtual clock.
+    await page.locator('link[rel=icon][type="image/svg+xml"]').waitFor({ state:'attached', timeout:2000 });
+    assert.equal(await icon.evaluate(el => el.href), open);
+    const count = await page.evaluate(() => window.fanFrames.length);
+    await page.clock.runFor(15000);
+    assert.equal(await page.evaluate(() => window.fanFrames.length), count);
+  } finally {
+    await page.close();
+  }
 }
 async function checkTrainHint(browser) {
   const page = await browser.newPage({ reducedMotion: 'no-preference' });
@@ -409,6 +444,7 @@ try {
     await page.goto(base + section + '.html?ref=bookmark#content');
     await page.waitForURL(base + section + '/?ref=bookmark#content', { waitUntil: 'networkidle' });
   }
+  await checkFan(browser);
   await checkTrainHint(browser);
   await checkSeasonalTrip(browser);
   const preview = await browser.newPage({ reducedMotion: 'reduce' });

@@ -26,6 +26,51 @@ window.addEventListener('load', () => {
   history.replaceState(history.state, '', location.pathname + location.search);
 });
 
+// Each frame folds the ribs around the same pin. Keep the original SVG
+// between gestures and in browsers that only read the initial tab icon.
+function animateFan(icon) {
+  if (!icon) return;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const open = { href: icon.href, type: icon.type };
+  const frames = [open];
+  // Frame number and hold time in ms. Ease into the fold and linger as it opens.
+  const steps = [
+    [1,130], [2,100], [3,80], [4,80], [5,90], [6,110], [7,180],
+    [6,110], [5,90], [4,80], [3,90], [2,120], [1,150], [0,11000]
+  ];
+  let timer, ready = false;
+  function step(index = 0) {
+    const [frame, hold] = steps[index];
+    Object.assign(icon, frames[frame]);
+    timer = setTimeout(() => step((index+1) % steps.length), hold);
+  }
+  function stop() {
+    clearTimeout(timer);
+    if (icon.href !== open.href) Object.assign(icon, open);
+  }
+  function sync() {
+    stop();
+    if (document.hidden || motion.matches) return;
+    if (ready) {
+      timer = setTimeout(step, 2400);
+    } else if (frames.length === 1) {
+      // Only start once the whole sequence is available, even on a slow connection.
+      const loading = [];
+      for (let i=1; i<=7; i++) {
+        const image = new Image();
+        image.src = new URL('fan/fold-' + i + '.png', open.href).href;
+        frames.push({ href:image.src, type:'image/png' });
+        loading.push(image.decode());
+      }
+      Promise.all(loading).then(() => { ready = true; sync(); }).catch(stop);
+    }
+  }
+  motion.addEventListener('change', sync);
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('pagehide', stop);
+  window.addEventListener('pageshow', sync);
+}
+
 // Reveal the actual tapered outlines, one pen movement at a time. Separate
 // masks keep a stroke from leaking through wherever two lines intersect.
 function animateSignature(link) {
@@ -98,6 +143,7 @@ function animateSignature(link) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  animateFan(document.querySelector('link[rel="icon"]'));
   const signature = document.querySelector('footer .signature');
   animateSignature(signature);
   signature?.addEventListener('click', event => {
