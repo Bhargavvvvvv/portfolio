@@ -366,6 +366,59 @@ small, .meta { display: block; font-size: .89rem; color: var(--quiet); letter-sp
   transform: rotate(45deg);
   background: inherit;
 }
+/* A short, keyboard-scrollable history above the notebook. */
+.pulls {
+  border-top: 1px solid var(--line);
+  padding-block: 1.65rem 2.8rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: .75rem;
+}
+.merge-symbol { position: absolute; }
+.pull-list {
+  grid-column: 1 / -1;
+  max-height: min(21.75rem, 55svh);
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-color: var(--quiet) var(--paper);
+  scrollbar-width: thin;
+  border-block: 1px solid var(--line);
+  scroll-padding: .25rem 0 2.5rem;
+}
+/* Fade the next row only while there is more to scroll. */
+@supports (animation-timeline: scroll(self)) {
+  .pull-list {
+    mask: linear-gradient(black calc(100% - 2.5rem), transparent) 0 100% / 100% calc(100% + 2.5rem) no-repeat;
+    animation: reveal-last-row linear both;
+    animation-timeline: scroll(self);
+    animation-range: calc(100% - 2.5rem) 100%;
+  }
+  @keyframes reveal-last-row { to { mask-position: 0 0; } }
+}
+.pull-list li + li { border-top: 1px solid var(--line); }
+.pull-list a {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: .92rem 1rem .92rem .15rem;
+  overflow-wrap: anywhere;
+  outline-offset: -2px;
+}
+.pull-list svg { color: var(--accent); }
+.pull-list strong { display: block; font-size: 1.025rem; font-weight: 545; line-height: 1.36; }
+.pull-list small { margin-top: .2rem; }
+.pull-list a:hover strong { text-decoration: underline; text-underline-offset: .2em; }
+@media (max-width: 40rem) {
+  .pulls { grid-template-columns: minmax(0,1fr); gap: .25rem; padding-bottom: 2rem; }
+  .pulls .meta { margin-bottom: .6rem; }
+  .pull-list { max-height: min(23rem, 55svh); }
+  .pull-list a { grid-template-columns: auto minmax(0,1fr); gap: .22rem .7rem; align-items: start; padding-right: .55rem; }
+  .pull-list time { grid-column: 2; font-size: .81rem; }
+  .pull-list strong { font-size: .975rem; }
+}
+
 .notebook { position: relative; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.9rem; padding-block: 2.55rem; }
 .notebook .copy { font-size: .96rem; }
 .notebook::before, .notebook::after {
