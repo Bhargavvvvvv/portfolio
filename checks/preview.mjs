@@ -236,6 +236,18 @@ async function checkPulls(page) {
   const list = page.locator('.pull-list');
   const urls = await list.locator('a').evaluateAll(rows => rows.map(a => a.href));
   assert.equal(new Set(urls).size, urls.length);
+  const stars = await list.locator('.repo-stars').evaluateAll(nodes =>
+    nodes.map(el => [el.textContent.trim(), el.getAttribute('aria-label')]));
+  assert.equal(stars.length, urls.length);
+  const repos = new Map();
+  for (const [i, [text, label]] of stars.entries()) {
+    const repo = new URL(urls[i]).pathname.split('/').slice(1, 3).join('/');
+    assert.match(text, /^★ [\d,]+$/);
+    const count = text.slice(2);
+    assert.equal(label, count + ' GitHub ' + (count === '1' ? 'star' : 'stars') + ' for ' + repo);
+    if (repos.has(repo)) assert.equal(repos.get(repo), count);
+    repos.set(repo, count);
+  }
   const dates = await list.locator('time').evaluateAll(times => times.map(t => Date.parse(t.dateTime)));
   assert.equal(dates.length, urls.length);
   assert(dates.every((d,i) => Number.isFinite(d) && (!i || d <= dates[i-1])));

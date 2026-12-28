@@ -3,6 +3,7 @@
 from datetime import date, timedelta
 from html import escape
 import json
+import os
 from pathlib import Path
 import re
 from urllib.parse import urlencode
@@ -13,12 +14,18 @@ PAGE = Path(__file__).resolve().parents[1] / "docs" / "index.html"
 START, END = "<!-- merged pulls -->", "<!-- end merged pulls -->"
 
 
+def github(path):
+    headers = {"User-Agent": "portfolio-activity-sync"}
+    if token := os.environ.get("GITHUB_TOKEN"):
+        headers["Authorization"] = f"Bearer {token}"
+    request = Request("https://api.github.com/" + path, headers=headers)
+    with urlopen(request, timeout=30) as response:
+        return json.load(response)
+
+
 def search(query, page):
     params = urlencode(dict(q=query, sort="created", order="desc", per_page=100, page=page))
-    request = Request("https://api.github.com/search/issues?" + params,
-                      headers={"User-Agent": "portfolio-activity-sync"})
-    with urlopen(request, timeout=30) as response:
-        result = json.load(response)
+    result = github("search/issues?" + params)
     if result["incomplete_results"]:
         raise ValueError("Incomplete GitHub search")
     return result
@@ -44,12 +51,20 @@ def fetch(start, end):
 
 def render(items):
     rows = []
+    counts = {}
     for item in sorted(items, key=lambda x: x["pull_request"]["merged_at"], reverse=True):
         url = item["html_url"]
         match = re.fullmatch(r"https://github\.com/([\w.-]+/[\w.-]+)/pull/(\d+)", url)
         if not match or item["user"]["login"].lower() != OWNER.lower():
             raise ValueError("Unexpected pull request")
         repo, number = match.groups()
+        if repo not in counts:
+            count = github(f"repos/{repo}")["stargazers_count"]
+            if type(count) is not int or count < 0:
+                raise ValueError(f"Invalid star count for {repo}")
+            counts[repo] = count
+        stars = counts[repo]
+        star_label = f"{stars:,} GitHub {'star' if stars == 1 else 'stars'} for {repo}"
         merged = item["pull_request"]["merged_at"]
         if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", merged):
             raise ValueError("Invalid merge timestamp")
@@ -57,7 +72,9 @@ def render(items):
         label = f"{day.day} {day:%b %Y}"
         rows.append(f'''        <li><a href="{url}" target="_blank" rel="noopener">
           <svg width="20" height="24" aria-hidden="true"><use href="#merge-mark"/></svg>
-          <span><strong>{escape(item["title"])}</strong><small>{repo} · #{number}</small></span>
+          <span><strong>{escape(item["title"])}</strong><small>{repo} · #{number}
+            <span class="repo-stars" role="img" aria-label="{star_label}" title="{star_label}"><span aria-hidden="true">★</span> {stars:,}</span>
+          </small></span>
           <time class="date" datetime="{merged}">{label}</time>
         </a></li>''')
     if not rows:

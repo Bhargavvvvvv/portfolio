@@ -40,7 +40,7 @@ The shared icon sheet and the main and Builds stylesheets use content versions i
 
 For GitHub Pages, select **Settings → Pages → Source → GitHub Actions**. For Vercel, import this repository as **Other** with no build step and `docs` as the output directory.
 
-The Pages workflow refreshes the GitHub contribution calendar and merged pull requests hourly and on pushes to main. Run `python3 scripts/sync_activity.py` and `python3 scripts/sync_pulls.py` to refresh them locally. The list includes public PRs authored by Bhargavvvvvv in repositories owned by other accounts, sorted by merge time in UTC. The list works without client-side scripts. A failed refresh leaves the previous deployment online. Edit “What I’m working on” directly in `docs/index.html`.
+The Pages workflow refreshes the GitHub contribution calendar, merged pull requests and repository star counts daily at 00:17 Stockholm time and on pushes to main. Each refresh looks up each external repository once, even when several PRs belong to it. Run `python3 scripts/sync_activity.py` and `python3 scripts/sync_pulls.py` to refresh them locally. The list includes public PRs authored by Bhargavvvvvv in repositories owned by other accounts, sorted by merge time in UTC. The list works without client-side scripts. A failed refresh leaves the previous deployment online. Edit “What I’m working on” directly in `docs/index.html`.
 
 ## Release checks and availability
 
