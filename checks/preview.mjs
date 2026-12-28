@@ -232,6 +232,18 @@ async function checkPortrait(character, reducedMotion) {
   assert.deepEqual(blink, reducedMotion === 'reduce' ? null :
     [['open'], ['half'], ['closed'], ['half'], ['open']]);
 }
+async function checkPulls(page) {
+  const list = page.locator('.pull-list');
+  const urls = await list.locator('a').evaluateAll(rows => rows.map(a => a.href));
+  assert.equal(new Set(urls).size, urls.length);
+  const dates = await list.locator('time').evaluateAll(times => times.map(t => Date.parse(t.dateTime)));
+  assert.equal(dates.length, urls.length);
+  assert(dates.every((d,i) => Number.isFinite(d) && (!i || d <= dates[i-1])));
+  assert(await list.evaluate(el => el.scrollHeight > el.clientHeight && el.scrollWidth <= el.clientWidth));
+  assert(urls.every(url => !/^https:\/\/github\.com\/Bhargavvvvvv\//i.test(url)));
+  assert.equal(await page.locator('.pulls .meta').innerText(), urls.length + ' merged PRs');
+  assert.equal(await list.locator('a:visible').count(), urls.length);
+}
 async function checkProjectIcons(page, reducedMotion) {
   const experience = page.locator('.experience');
   assert.deepEqual(await experience.locator('li a').evaluateAll(links => links.map(a => a.hash)),
@@ -456,6 +468,7 @@ try {
         await page.locator('[data-length=short]').click();
         assert(await page.locator('#short').isVisible());
         await checkProjectIcons(page, reducedMotion);
+        await checkPulls(page);
         await checkSignature(page, reducedMotion);
       }
       if (route === 'builds/') await checkDemos(page, reducedMotion);
@@ -470,13 +483,18 @@ try {
         }
       }
       const links = await page.locator('a[href]').evaluateAll(anchors => anchors.map(a => ({
-        href: a.href, target: a.target, noopener: a.relList.contains('noopener')
+        href: a.href, target: a.target, noopener: a.relList.contains('noopener'), pull: !!a.closest('.pull-list')
       })));
-      for (const { href, target: tab, noopener } of links) {
+      for (const { href, target: tab, noopener, pull } of links) {
         const url = new URL(href);
         const opensTab = (url.protocol === 'https:' && !href.startsWith(base)) || url.pathname.endsWith('.pdf');
         assert.equal(tab, opensTab ? '_blank' : '', 'unexpected link target: ' + href);
         if (opensTab) assert(noopener, 'missing noopener: ' + href);
+        // Check the GitHub-generated URLs without crawling every PR on each run.
+        if (pull) {
+          assert.match(href, /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+$/);
+          continue;
+        }
         if (url.protocol === 'mailto:') { assert.match(url.pathname, /^.+@.+\..+$/); continue; }
         if (!href.startsWith(base)) {
           assert.equal(url.protocol, 'https:');
