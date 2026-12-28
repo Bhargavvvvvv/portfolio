@@ -409,6 +409,9 @@ small, .meta { display: block; font-size: .89rem; color: var(--quiet); letter-sp
 .pull-list svg { color: var(--accent); }
 .pull-list strong { display: block; font-size: 1.025rem; font-weight: 545; line-height: 1.36; }
 .pull-list small { margin-top: .2rem; }
+.repo-stars { white-space: nowrap; margin-left: .4rem; font-variant-numeric: tabular-nums; }
+.repo-stars span { color: #96650c; }
+.dark .repo-stars span { color: #f4c569; }
 .pull-list a:hover strong { text-decoration: underline; text-underline-offset: .2em; }
 @media (max-width: 40rem) {
   .pulls { grid-template-columns: minmax(0,1fr); gap: .25rem; padding-bottom: 2rem; }
