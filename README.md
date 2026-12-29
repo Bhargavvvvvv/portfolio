@@ -6,7 +6,7 @@ A static portfolio. Preview with `python3 -m http.server 8000 --directory docs` 
 
 The homepage in `docs/index.html` presents six chapters as a record collection. Pick a sleeve to move its record to the moon. Switch records with the arrow keys or return to the introduction with Escape. `page.js` controls the chapters and `record.js` coordinates the sleeve animation with the sky and water in `backdrop.js` and `shore.js`. The homepage fonts and licenses are in `docs/lib/`.
 
-`disc.js` draws a groove per merged pull request and runs the interactive project samples locally. The footer uses `now-playing.js` to read public playback status from a separate Cloudflare Worker. It links to my Spotify profile when nothing is playing. Spotify credentials stay on the Worker.
+`disc.js` draws a groove per merged pull request and runs the interactive project samples locally. The résumé, GitHub and email links sit over the water beside the catalog on desktop and above it on smaller screens. The lake control pauses the reflections, which also stay still when reduced motion is enabled.
 
 Replace both `docs/Bhargav-Joshi.pdf` and `docs/assets/Resume_Bhargav.pdf` when updating the résumé. The second path keeps previously shared links working.
 

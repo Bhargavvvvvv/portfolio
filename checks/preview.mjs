@@ -20,7 +20,7 @@ const projects = {
 const fileForPath = path => !path || path.endsWith('/') ? path + 'index.html' : path;
 const inventory = [
   '404.html', 'Bhargav-Joshi.pdf', 'studio.css', 'page.js', 'record.js', 'backdrop.js', 'shore.js',
-  'disc.js', 'pressing.json', 'now-playing.js', 'eras.webp', 'alpenglow.webp', 'sky-and-sail.webp',
+  'disc.js', 'pressing.json', 'eras.webp', 'alpenglow.webp', 'sky-and-sail.webp',
   'museum.webp', 'paperpal.webp', 'vinyl.svg', 'vinyl.png',
   ...['instrument-sans', 'libre-caslon-text', 'imfelldwpica', 'mrssaintdelafield', 'bebasneue', 'permanentmarker']
     .flatMap(name => ['lib/' + name + '.woff2', 'lib/' + name + '-license.txt']),
@@ -57,7 +57,6 @@ const external = new Set();
 const fragments = [];
 const verifiedImages = new Set();
 
-const spotify = 'https://bhargav-portfolio-spotify.b31461668.workers.dev/api/now-playing';
 const github = 'https://api.github.com/search/issues';
 const record = JSON.parse(await readFile('docs/pressing.json', 'utf8'));
 assert(record.length);
@@ -76,7 +75,7 @@ async function checkCatalog(page, width) {
   assert.match(await page.locator('h1').textContent(), /this is me compiling/);
   const links = page.locator('a[href="Bhargav-Joshi.pdf"]');
   assert.equal(await links.count(), 2);
-  assert(await page.locator('footer a[href="Bhargav-Joshi.pdf"]').isVisible());
+  assert(await page.locator('.lake-links a[href="Bhargav-Joshi.pdf"]').isVisible());
   const sleeves = page.locator('.release');
   assert.deepEqual(await sleeves.evaluateAll(items => items.map(b => b.dataset.era)),
     ['debut', 'corporate', 'northern-lights', 'mastermind', 'collaboration', 'midnights']);
@@ -84,13 +83,20 @@ async function checkCatalog(page, width) {
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.locator('.pressing[data-state="success"]').waitFor({ state: 'attached' });
   assert.equal(await page.locator('#grooves a').count(), record.length);
-  const profile = page.locator('.spotify');
-  if (width === 390) {
-    await page.locator('.spotify.live').waitFor();
-    assert.equal(await profile.locator('.track-title').textContent(), 'Test track');
-  } else {
-    assert.match(await profile.getAttribute('href'), /^https:\/\/open\.spotify\.com\/user\//);
-  }
+  assert.equal(await page.locator('footer, .spotify, .sign, script[src*="now-playing"]').count(), 0);
+  const contacts = page.locator('.lake-links a');
+  assert.deepEqual(await contacts.evaluateAll(links => links.map(a => [a.textContent.trim(), a.href])), [
+    ['resume', base + 'Bhargav-Joshi.pdf'],
+    ['github', 'https://github.com/Bhargavvvvvv'],
+    ['email me', 'mailto:bhargavjoshie@gmail.com']
+  ]);
+  assert.equal(await contacts.locator('canvas[aria-hidden=true]').count(), 3);
+  for (const link of await contacts.all()) await link.click({ trial: true });
+  const motion = page.locator('#harbour-motion');
+  await motion.click();
+  assert.equal(await motion.getAttribute('aria-label'), 'Play lake animation');
+  await motion.click();
+  assert.equal(await motion.getAttribute('aria-label'), 'Pause lake animation');
   for (const i of (width === 390 ? [0,1,2,3,4,5] : [2,4,5])) {
     const sleeve = sleeves.nth(i);
     await sleeve.click();
@@ -243,15 +249,13 @@ try {
     }
   });
   page.on('response', res => { if (res.status() >= 400) errors.push(res.url() + ': ' + res.status()); });
-  page.on('request', req => { if (!req.url().startsWith(base) && req.url() !== spotify && !req.url().startsWith(github + '?')) errors.push('unexpected request: ' + req.url()); });
+  page.on('request', req => { if (!req.url().startsWith(base) && !req.url().startsWith(github + '?')) errors.push('unexpected request: ' + req.url()); });
   await page.addInitScript(() => {
     window.policyViolations = [];
     document.addEventListener('securitypolicyviolation', e => window.policyViolations.push(e.effectiveDirective));
   });
 
   const headers = { 'access-control-allow-origin': '*' };
-  await page.route(spotify, route => route.fulfill({ headers, json: page.viewportSize().width === 390
-    ? { state: 'playing', title: 'Test track', artist: 'Example', id: 'a'.repeat(22) } : { state: 'idle' } }));
   const items = record.map(([html_url, title, merged_at]) => ({ html_url, title, pull_request: { merged_at } }));
   await page.route(github + '?*', route => route.fulfill({
     headers, json: { items, incomplete_results: false, total_count: items.length }
@@ -320,7 +324,7 @@ try {
         if (url.protocol === 'mailto:') { assert.match(url.pathname, /^.+@.+\..+$/); continue; }
         if (!href.startsWith(base)) {
           assert.equal(url.protocol, 'https:');
-          if (url.hostname !== 'open.spotify.com') external.add(href.split('#')[0]);
+          external.add(href.split('#')[0]);
           continue;
         }
         const target = fileForPath(url.pathname.slice('/portfolio/'.length));
@@ -381,7 +385,7 @@ try {
   await staticPage.goto(base);
   assert(await staticPage.locator('.harbour .poster').isVisible());
   assert(await staticPage.locator('.intro h1').isVisible());
-  assert(await staticPage.locator('footer a[href="Bhargav-Joshi.pdf"]').isVisible());
+  assert(await staticPage.locator('.lake-links a[href="Bhargav-Joshi.pdf"]').isVisible());
   await staticPage.goto(base + 'builds/');
   assert.equal(await staticPage.locator('.demo button:visible').count(), 0);
   assert.equal(await staticPage.locator('.stage:visible').count(), Object.keys(projects).length);
