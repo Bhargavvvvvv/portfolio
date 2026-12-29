@@ -1,10 +1,8 @@
-import {moon} from './backdrop.js?v=7';
+let moon, sheet;
 
 const orbit=document.querySelector('.lunar-orbit');
 const flight=document.querySelector('.flight');
 const grooves=document.querySelector('#merges');
-const sheet=new Image();
-sheet.src='eras.webp';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const tau=Math.PI*2;
 const clamp=t=>Math.max(0,Math.min(1,t));
@@ -56,7 +54,7 @@ function press(button) {
   return disc;
 }
 
-let active=null, requested=null, running=false;
+let active=null, requested=null, running=false, labelPending=false;
 function refreshLabel(){
   if(!active || moon.flying)return;
   moon.disc=press(active);
@@ -65,7 +63,22 @@ function refreshLabel(){
 grooves.addEventListener('etched',()=>{
   if(active?.dataset.era==='collaboration')refreshLabel();
 });
-sheet.onload=refreshLabel;
+// A visitor can choose an era before the scenery has loaded.
+export function connect(sceneMoon,art,initial){
+  moon=sceneMoon;
+  sheet=art;
+  sheet.addEventListener('load',()=>{
+    if(moon.flying)labelPending=true;
+    else refreshLabel();
+  });
+  if(!initial)return;
+  active=requested=initial;
+  moon.relight(initial.dataset.era)(1);
+  moon.opacity=1;
+  initial.classList.add('selected');
+  orbit.hidden=false;
+  refreshLabel();
+}
 
 // All measurements are in catalog coordinates. The page can scroll as the
 // record lifts out of its sleeve without moving the landing point.
@@ -229,7 +242,8 @@ export async function changeRecord(button,onSettled){
   orbit.hidden=!active;
   orbit.inert=false;
   running=moon.flying=false;
-  if(active?.dataset.era==='collaboration'||!sheet.complete)refreshLabel();
+  if(active?.dataset.era==='collaboration'||labelPending)refreshLabel();
+  labelPending=false;
   moon.redraw(true);
   onSettled(active);
 }

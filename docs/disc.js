@@ -13,6 +13,7 @@ const deepRed=palette.getPropertyValue('--deep-red').trim();
 let rows=[], chosen=-1;
 const repo=url=>new URL(url).pathname.split('/').slice(1,3).join('/');
 function drawDisc(){
+  if(!ctx)return; // The contribution list also works without a drawing surface.
   const tau=Math.PI*2;
   ctx.clearRect(0,0,1120,1120);
   ctx.save();ctx.translate(560,560);

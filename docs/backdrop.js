@@ -1,5 +1,3 @@
-import {createShore} from './shore.js?v=6';
-
 const root=document.documentElement;
 const inks=['--base','--shadow','--mid','--saffron','--light'];
 function paletteFor(era){
@@ -16,19 +14,19 @@ function colorRamp(from,to){
 }
 
 // Scene coordinates are shared by the animation, the hit target and the reflection.
-export const moon = {
+const moon = {
   x:792, y:0, size:0, rotation:0, disc:null, opacity:0,
   light:1, colors:paletteFor(null),
   spin:true,
   relight(){}, redraw(){}
 };
 
-(() => {
+export function startScene(createShore,range,weather){
   const scene=document.querySelector('.harbour');
-  const range=scene.querySelector('.range'),weather=scene.querySelector('.weather');
   const width=1536, height=1024;
   let shore, pan=0, aim=0, pitch=0, tilt=0;
   const canvas=scene.querySelector('canvas'), g=canvas.getContext('2d');
+  if(!g)throw new Error('No 2D context');
   const toggle=document.querySelector('#harbour-motion');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const palette=getComputedStyle(scene);
@@ -97,8 +95,8 @@ export const moon = {
     if(canvas.width!==width*density){
       canvas.width=width*density;
       canvas.height=height*density;
-      g.setTransform(density,0,0,density,0,0);
     }
+    g.setTransform(density,0,0,density,0,0);
     if(!frame)sync();
     scale=Math.min(1.6,Math.max(1,unit*.39));
   }
@@ -283,7 +281,17 @@ export const moon = {
     }
   }
 
+  function fallback(){
+    cancelAnimationFrame(frame);
+    frame=0;
+    shore=null;
+    toggle.hidden=controls.hidden=true;
+    root.dataset.scene='still';
+  }
   function paint(now){
+    try{drawFrame(now)}catch{fallback()}
+  }
+  function drawFrame(now){
     if(!last||now-last>=1000/30-1){
       const dt=last?Math.min(now-last,100)/1000:0;
       const step=playing?dt*(reduce.matches?.5:1):0;
@@ -301,6 +309,11 @@ export const moon = {
       ripples(dt);boat(elapsed,step);
       reflect(elapsed);
       shore.foreground(elapsed,pan,close);
+      // Reveal a fully drawn frame, never a cleared canvas.
+      if(root.dataset.scene!=='live' && !g.isContextLost?.()){
+        root.dataset.scene='live';
+        toggle.hidden=controls.hidden=false;
+      }
     }
     frame=playing||rings.length||moon.flying||
       (moon.disc && moon.spin)?requestAnimationFrame(paint):0;
@@ -348,7 +361,6 @@ export const moon = {
   new ResizeObserver(sizeScene).observe(scene);
   function start(){
     if(root.dataset.era)shore.changeLight(root.dataset.era,moon.colors);
-    toggle.hidden=controls.hidden=false;
     toggle.onclick=()=>{playing=!playing;hover=false;cueAge=10;sync()};
     sail.onclick=()=>{
       dismissHint();
@@ -382,17 +394,16 @@ export const moon = {
     document.addEventListener('visibilitychange',sync);
     sync();
   }
-  function fallback(){
-    canvas.hidden=true;
-    const poster=new Image();
-    poster.alt='';
-    poster.className='poster';
-    poster.src='alpenglow.webp';
-    scene.append(poster);
-  }
-  if(!g)return fallback();
-  Promise.all([range.decode(),weather.decode()]).then(()=>{
-    shore=createShore(g,range,weather,moon);
-    start();
-  },fallback);
-})();
+  canvas.addEventListener('contextlost',fallback);
+  canvas.addEventListener('contextrestored',()=>{
+    try{
+      sizeScene();
+      shore=createShore(g,range,weather,moon);
+      if(root.dataset.era)shore.changeLight(root.dataset.era,moon.colors);
+      sync();
+    }catch{fallback()}
+  });
+  shore=createShore(g,range,weather,moon);
+  start();
+  return moon;
+}

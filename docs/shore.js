@@ -13,7 +13,9 @@ function surface(width, height) {
 function sprite(source, x, y, width, height, size = width) {
   const layer = surface(size, Math.round(height * size / width));
   layer.imageSmoothingQuality = 'high';
-  layer.drawImage(source, x, y, width, height, 0, 0, layer.canvas.width, layer.canvas.height);
+  // Sprite coordinates use the original 2172 × 724 sheet, even on a phone.
+  const scale=source.naturalWidth/2172;
+  layer.drawImage(source, x*scale, y*scale, width*scale, height*scale, 0, 0, layer.canvas.width, layer.canvas.height);
   return layer.canvas;
 }
 
@@ -43,7 +45,7 @@ function upperSky(random,weather) {
   const ctx=canvas.getContext('2d');
   if(!ctx)return;
   ctx.globalAlpha=.085;
-  ctx.drawImage(weather,0,0,2172,310,30,398,974,137);
+  ctx.drawImage(weather,0,0,weather.naturalWidth,310*weather.naturalWidth/2172,30,398,974,137);
   ctx.fillStyle='#ffeed6';
   for(let i=0;i<580;i++){
     const r=random()**5;
@@ -127,7 +129,7 @@ export function createShore(g, range, weather, moon) {
   const random = () => (seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296;
   const paper=grain(random);
   const paint = {
-    peaks: sprite(range,0,0,2172,724,2016),
+    peaks: sprite(range,0,0,2172,724,Math.min(range.naturalWidth,2016)),
     bank: sprite(weather,0,0,2172,310,1180),
     wisp: sprite(weather,0,350,2172,95,960)
   };

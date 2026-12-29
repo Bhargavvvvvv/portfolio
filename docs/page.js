@@ -1,4 +1,6 @@
-import {changeRecord} from './record.js?v=11';
+const root=document.documentElement;
+root.dataset.scene='loading';
+let changeRecord;
 
 const one=selector=>document.querySelector(selector);
 const releases=[...document.querySelectorAll('.release')];
@@ -60,8 +62,16 @@ function select(button,focusStory=false){
   current=button;
   hint.hidden=true;
   focusOnArrival=focusStory;
+  if(!changeRecord || root.dataset.scene!=='live')return showStory(button);
   story.inert=true;
-  changeRecord(button,showStory);
+  changeRecord(button,showStory).catch(()=>{
+    // If a record canvas cannot be allocated, never leave the story inert.
+    changeRecord=null;
+    one('.flight').replaceChildren();
+    one('.lunar-orbit').hidden=true;
+    for(const release of releases)release.classList.remove('selected','lifting');
+    showStory(current);
+  });
 }
 
 home.onclick=e=>select(null,e.detail===0);
@@ -106,3 +116,71 @@ document.querySelectorAll('.apps img').forEach(image=>{
   if(image.complete&&!image.naturalWidth)report();
   else image.addEventListener('error',report,{once:true});
 });
+
+// Keep the chapter text usable even if an image or animation module is offline.
+// Different URLs let the browser retry a rejected module or a failed image.
+async function retry(url,load,firstAttempt=0){
+  for(let attempt=firstAttempt;attempt<3;attempt++){
+    const src=new URL(url,document.baseURI);
+    if(attempt){
+      if(!navigator.onLine)await new Promise(resolve=>window.addEventListener('online',resolve,{once:true}));
+      await new Promise(resolve=>setTimeout(resolve,attempt===1?450:1500));
+      src.searchParams.set('retry',attempt);
+    }
+    let timer;
+    try{
+      return await Promise.race([
+        load(src.href),
+        new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Timed out: '+url)),12000)})
+      ]);
+    }catch(error){
+      if(attempt===2)throw error;
+    }finally{clearTimeout(timer)}
+  }
+}
+const moduleFor=path=>retry(path,src=>import(src));
+const small=matchMedia('(max-width:760px)').matches;
+const artwork=name=>name+(small?'-small':'')+'.webp';
+async function decode(src,image=new Image()){
+  image.src=src;
+  await image.decode();
+  return image;
+}
+
+// The still is normal HTML and loads before the optional animation. Recover
+// it independently, without replacing the responsive source on a resize.
+const poster=one('.harbour .poster');
+const recoverPoster=()=>{
+  const source=one('.harbour source');
+  const usePhone=matchMedia(source.media).matches;
+  const url=usePhone?source.srcset:poster.src;
+  if(url.includes('retry='))return;
+  retry(url,decode,1).then(image=>{
+    if(usePhone)source.srcset=image.src;
+    else poster.src=image.src;
+  }).catch(()=>{ /* The canvas can still load independently. */ });
+};
+poster.addEventListener('error',recoverPoster);
+if(poster.complete&&!poster.naturalWidth)recoverPoster();
+
+const sheet=new Image();
+retry(artwork('eras'),src=>decode(src,sheet)).then(image=>{
+  if(image.src.includes('retry='))root.style.setProperty('--covers','url("'+image.src+'")');
+}).catch(()=>{ /* The small preview stays on the sleeves. */ });
+
+async function startLake(){
+  const [{startScene},{createShore},range,weather]=await Promise.all([
+    moduleFor('backdrop.js?v=8'),moduleFor('shore.js?v=7'),
+    retry(artwork('alpenglow'),decode),retry(artwork('sky-and-sail'),decode)
+  ]);
+  return startScene(createShore,range,weather);
+}
+const lake=startLake().catch(()=>{
+  root.dataset.scene='still';
+  return null;
+});
+Promise.all([lake,moduleFor('record.js?v=12')]).then(([moon,player])=>{
+  if(!moon)return;
+  player.connect(moon,sheet,visible);
+  changeRecord=player.changeRecord;
+}).catch(()=>{ /* Without a player, selecting a sleeve still opens its story. */ });

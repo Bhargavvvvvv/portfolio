@@ -33,7 +33,11 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.75;flex-sh
 
 .vinyl{position:absolute;width:100%;inset:0;aspect-ratio:1;border-radius:50%;border:1px solid #fff6;
  background:repeating-radial-gradient(circle,#fff1 0 .5px,#06060636 .9px 1.8px,transparent 2.2px 3px),repeating-radial-gradient(circle,transparent 0 9%,#050706c7 9.2% 9.9%,#d1e8dd42 10%,transparent 10.3%),repeating-conic-gradient(from 8deg,#101011 0 16deg,#222323 16deg 20deg,#101011 20deg 24deg,#333434 24deg 44deg,#1b1b1c 44deg 58deg,#101011 58deg 137deg,#212122 137deg 153deg,#101011 153deg 180deg)}
-.jacket{container-type:inline-size;display:block;position:absolute;inset:0 auto 0 0;aspect-ratio:1;color:#fff4d8;background:url(eras.webp) var(--x) var(--y)/302% 202%;overflow:hidden}
+/* The same contact sheet supplies the covers and the flying record label. */
+:root{--covers:url(eras.webp)}
+@media(max-width:760px){:root{--covers:url(eras-small.webp)}}
+.jacket,.label{background-image:var(--covers),url(eras-preview.webp);background-position:var(--x) var(--y);background-size:302% 202%}
+.jacket{container-type:inline-size;display:block;position:absolute;inset:0 auto 0 0;aspect-ratio:1;color:#fff4d8;overflow:hidden}
 .jacket::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#fffc 0%,transparent .6%,#08040236 1.1%,#fff5 1.55%,transparent 2.5%,transparent 99.3%,#160d053d);border:1px solid #fff2}
 .jacket i,.jacket small,.jacket b{position:absolute;text-align:left;left:16%}
 .jacket b{writing-mode:vertical-rl;inset:0 auto 0 3%;padding:4cqw 2cqw;background:var(--label,#f2ecd8);color:var(--lettering,#191d16);font:400 4.1cqw/1 var(--label-face);letter-spacing:.08em;word-spacing:.3em}
@@ -101,8 +105,17 @@ h1 em{display:block;color:var(--saffron);font:italic .44em/1.24 var(--fell);lett
    linear-gradient(transparent,#000 5%,#000 85%,transparent);
  mask-composite:intersect}
 .harbour img,.harbour canvas{display:block;width:100%;height:auto}
-.harbour .poster{position:absolute;top:15.63vw;height:22vw;background:linear-gradient(var(--base),var(--shadow) 37%,var(--mid) 68%,var(--saffron))}
-.harbour canvas{position:absolute;inset:0 auto auto 0}
+.harbour .poster,.harbour canvas{position:absolute;inset:0 auto auto 0}
+.harbour canvas{opacity:0}
+[data-scene="live"] .harbour canvas{opacity:1}
+@media(prefers-reduced-motion:no-preference){
+ [data-scene="live"] .harbour canvas{transition:opacity .55s ease-out}
+ /* Pause at the current angle, then coast a little farther without snapping back. */
+ @keyframes spin-intro{to{rotate:1turn}}
+ [data-scene] .wordmark span::after{animation:spin-intro 2.4s linear 5}
+ [data-scene]:not([data-scene="loading"]) .wordmark span::after{
+  animation-play-state:paused;transform:rotate(45deg);transition:transform .65s cubic-bezier(.33,.72,.6,1)}
+}
 .harbour-controls{position:absolute;left:50%;transform:translateX(-50%);width:100vw;
  top:calc(.29vw - var(--waterline));height:clamp(44px,9vw,calc(var(--waterline) + 2.4rem));z-index:2;pointer-events:none}
 .harbour-controls button{position:absolute;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -158,7 +171,7 @@ h1 em{display:block;color:var(--saffron);font:italic .44em/1.24 var(--fell);lett
 .release{display:block;align-self:start;text-align:left;width:100%;isolation:isolate;color:var(--pearl)}
 .pack{position:relative;display:block;width:100%;aspect-ratio:1.24}
 .pack .vinyl{width:auto;height:97%;inset:1.5% 0 auto auto}
-.label{position:absolute;inset:33%;border-radius:50%;background:url(eras.webp) var(--x) var(--y)/302% 202%;box-shadow:0 0 0 3px #151515,0 0 0 4px #9998}
+.label{position:absolute;inset:33%;border-radius:50%;box-shadow:0 0 0 3px #151515,0 0 0 4px #9998}
 .label::after{content:'';position:absolute;inset:46%;border-radius:50%;background:#090a0d;box-shadow:0 1px 1px #fff8}
 .caption,.caption strong,.caption span{display:block}
 .caption strong{margin-top:1.5rem;font:610 clamp(.88rem,1.23vw,1.1rem)/1.2 var(--sans);letter-spacing:-.036em;text-wrap:balance}
@@ -167,8 +180,8 @@ h1 em{display:block;color:var(--saffron);font:italic .44em/1.24 var(--fell);lett
 /* One stage for the entire catalog. The jacket stays on the shelf as the
    matching copy lifts above the other sleeves and releases its record. */
 .release.selected .vinyl,.release.lifting .jacket{visibility:hidden}
-.release.selected .caption strong{color:var(--saffron)}
-.release.selected .caption strong{text-decoration:underline;text-underline-offset:.2em}
+.release[aria-pressed="true"] .caption strong{color:var(--saffron)}
+.release[aria-pressed="true"] .caption strong{text-decoration:underline;text-underline-offset:.2em}
 .flight{position:absolute;inset:0;pointer-events:none;z-index:4}
 .flight>*{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 .flight canvas{filter:drop-shadow(0 10px 12px #0007)}
