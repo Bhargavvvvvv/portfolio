@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.github.com https://bhargav-portfolio-spotify.b31461668.workers.dev; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'">
   <link rel="canonical" href="https://bhargav-joshi.is-a.dev/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>bhargav joshi</title>
@@ -14,24 +14,18 @@
   <link rel="preload" href="lib/libre-caslon-text.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="lib/imfelldwpica.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="eras.webp" as="image">
-  <link rel="stylesheet" href="studio.css?v=11">
+  <link rel="stylesheet" href="studio.css?v=12">
   <link rel="preload" href="alpenglow.webp" as="image" fetchpriority="high">
   <link rel="preload" href="sky-and-sail.webp" as="image" fetchpriority="high">
-  <script type="module" src="page.js?v=10"></script>
+  <script type="module" src="page.js?v=11"></script>
   <script defer src="disc.js"></script>
-  <script defer src="now-playing.js"></script>
 
 </head>
 <body id="top">
 <svg class="defs" aria-hidden="true">
   <symbol id="out" viewBox="0 0 24 24"><path d="M4 20 20 4M4 4h16v16"/></symbol>
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19M13 3l9 9-9 9"/></symbol>
-  <symbol id="monogram"  aria-hidden="true"  viewBox="8 2 266 161">
-    <path id="ink-stem" d="M20 85C24 56 64 11 89 9C108 7 110 26 98 55C84 89 52 126 34 145Q23 157 27 151C49 123 79 82 92 53C104 26 103 10 88 11C65 13 27 56 20 85Z"/>
-    <path id="ink-loop" d="M46 76C23 86 21 78 30 68C45 50 99 24 127 26C154 29 130 57 77 73C146 55 110 100 56 107C18 112 0 90 28 74C5 94 32 109 59 104C96 97 143 60 78 75C70 77 65 74 72 72C103 63 155 28 123 28C99 28 44 53 33 69Q22 82 46 76Z"/>
-    <path id="ink-cross" d="M46 62C44 50 61 71 74 88Q91 111 109 116C85 114 64 77 51 68Q46 65 46 62Z"/>
-    <path id="ink-sweep" d="M27 150C73 103 162 56 220 43Q251 35 261 23C253 39 230 41 211 48C150 69 77 106 29 152Q23 156 27 150Z"/>
-  </symbol>
+  <symbol id="ink-arrow" viewBox="0 0 20 20"><path d="M2.4 17.4Q8 11 17 2.8M5.2 4Q13.3 2.1 17.5 2.3L16.6 14.2"/></symbol>
 </svg>
 
 <main id="content" class="wrap">
@@ -149,15 +143,25 @@ email=alex@example.com</span>
       <button class="lunar-control" aria-label="Pause record"></button>
     </div>
     <div class="flight" aria-hidden="true"></div>
-    <div class="catalog-heading">
-      <h2 id="catalog-name">catalog</h2>
-      <p class="catalog-hint">
-        <svg viewBox="0 0 74 52" aria-hidden="true">
-          <path d="M70 6C42 5 19 14 9 45M6 29Q7 39 8 47Q16 40 25 36"/>
-        </svg>
-        <span><span class="click">click</span><span class="tap">tap</span> a record to explore</span>
-      </p>
-      <button class="home" type="button" aria-controls="story" hidden><svg aria-hidden="true"><use href="#arrow"/></svg> about me</button>
+    <div class="catalog-bar">
+      <div class="catalog-heading">
+        <h2 id="catalog-name">catalog</h2>
+        <p class="catalog-hint">
+          <svg viewBox="0 0 74 52" aria-hidden="true">
+            <path d="M70 6C42 5 19 14 9 45M6 29Q7 39 8 47Q16 40 25 36"/>
+          </svg>
+          <span><span class="click">click</span><span class="tap">tap</span> a record to explore</span>
+        </p>
+        <button class="home" type="button" aria-controls="story" hidden><svg aria-hidden="true"><use href="#arrow"/></svg> about me</button>
+      </div>
+      <nav class="lake-links" aria-label="Work and contact">
+        <a href="Bhargav-Joshi.pdf" target="_blank" rel="noopener"><span>resume</span><svg aria-hidden="true"><use href="#ink-arrow"/></svg></a>
+        <a href="https://github.com/Bhargavvvvvv" target="_blank" rel="noopener"><span>github</span><svg aria-hidden="true"><use href="#ink-arrow"/></svg></a>
+        <a href="mailto:bhargavjoshie@gmail.com"><span>email me</span><svg aria-hidden="true"><use href="#ink-arrow"/></svg></a>
+        <button id="harbour-motion" type="button" hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9q2.5 3 5 0t5 0 5 0 5 0M2 15q2.5 3 5 0t5 0 5 0 5 0"/></svg>
+        </button>
+      </nav>
     </div>
     <div class="bin">
       <button class="release mumbai" data-era="debut" aria-controls="story" aria-pressed="false">
@@ -206,35 +210,6 @@ email=alex@example.com</span>
     </div>
   </section>
 </main>
-<footer class="wrap">
-  <a class="sign" href="#top" aria-label="Back to top"><svg><use href="#monogram"/></svg></a>
-  <a class="spotify" href="https://open.spotify.com/user/hg3ou2i2tblzr69wxactm2vmy" target="_blank" rel="noopener noreferrer">
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="11.6" fill="currentColor" stroke="none"/>
-      <g stroke="var(--base)" stroke-linecap="round">
-        <path d="M5 8.3Q12 6.1 19.3 10" stroke-width="2.1"/>
-        <path d="M5.9 12Q12 10.1 18 13.4"/>
-        <path d="M6.7 15.4Q12.4 14 16.9 16.6" stroke-width="1.45"/>
-      </g>
-    </svg>
-    <span class="profile-link">check out my Spotify <svg aria-hidden="true"><use href="#out"/></svg></span>
-    <span class="track-info">
-      <span class="track-label">what bhargav is listening to</span>
-      <span class="track-line">
-        <span class="live-status"><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>live</span>
-        <span class="track-title" aria-live="polite" aria-atomic="true"></span>
-      </span>
-    </span>
-  </a>
-  <div class="footer-links">
-    <button id="harbour-motion" hidden>
-      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9q2.5 3 5 0t5 0 5 0 5 0M2 15q2.5 3 5 0t5 0 5 0 5 0"/></svg>
-    </button>
-    <a href="Bhargav-Joshi.pdf" target="_blank" rel="noopener">resume <svg><use href="#out"/></svg></a>
-    <a href="https://github.com/Bhargavvvvvv" target="_blank" rel="noopener">github <svg><use href="#out"/></svg></a>
-    <a href="mailto:bhargavjoshie@gmail.com">email me <svg><use href="#out"/></svg></a>
-  </div>
-</footer>
 
 </body>
 </html>

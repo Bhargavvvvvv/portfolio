@@ -1,4 +1,4 @@
-import {changeRecord} from './record.js?v=10';
+import {changeRecord} from './record.js?v=11';
 
 const one=selector=>document.querySelector(selector);
 const releases=[...document.querySelectorAll('.release')];

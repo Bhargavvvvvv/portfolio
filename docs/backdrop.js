@@ -235,6 +235,54 @@ export const moon = {
 
   // The lake and the record have independent pause controls.
   let playing=true, frame=0, last=0, elapsed=0;
+  // Paint thin, drifting slices of mirrored type under the three real links.
+  // Cache the lettering, so only the water has to be redrawn each frame.
+  const echoes=[];
+  for(const link of document.querySelectorAll('.lake-links a')){
+    const label=link.querySelector('span'), text=label.textContent;
+    const source=document.createElement('canvas'), reflection=document.createElement('canvas');
+    const brush=source.getContext('2d'), ctx=reflection.getContext('2d');
+    if(!brush||!ctx)continue;
+    reflection.setAttribute('aria-hidden','true');
+    label.append(reflection);
+    const echo={ctx,source,active:false};
+    echoes.push(echo);
+    function typeset(){
+      const style=getComputedStyle(label), em=parseFloat(style.fontSize);
+      const w=Math.ceil((label.offsetWidth+.6*em)*2), h=Math.ceil(em*2);
+      source.width=reflection.width=w;
+      source.height=h;reflection.height=Math.round(h*.76);
+      brush.font='italic '+h+'px '+style.fontFamily;
+      brush.textAlign='center';brush.fillStyle=cream;
+      brush.fillText(text,w/2,h*.75);
+      if(!frame)sync();
+    }
+    new ResizeObserver(typeset).observe(label);
+    document.fonts.ready.then(typeset);
+    const wake=()=>{
+      echo.active=true;
+      const pos=label.getBoundingClientRect();
+      splash({clientX:pos.x+pos.width/2,clientY:pos.bottom+3},false);
+    };
+    link.addEventListener('pointerenter',wake);
+    link.addEventListener('focus',wake);
+    link.addEventListener('pointerleave',()=>echo.active=false);
+    link.addEventListener('blur',()=>echo.active=false);
+  }
+  function reflect(time){
+    const t=reduce.matches?0:time;
+    for(const {ctx,source,active} of echoes){
+      const {width:w,height:h}=ctx.canvas;
+      ctx.clearRect(0,0,w,h);
+      for(let y=0;y<h;y+=2){
+        const u=y/h, phase=y*2.35+w*.7+t*2;
+        const drift=(1+6*u)*(sin(phase)+sin(y*.42+t*3.1));
+        ctx.globalAlpha=(1-u)*(.64+.32*cos(phase))*(active?1:.76);
+        ctx.drawImage(source,0,Math.floor((1-u)*source.height)-2,w,3,drift,y,w,1.8);
+      }
+    }
+  }
+
   function paint(now){
     if(!last||now-last>=1000/30-1){
       const dt=last?Math.min(now-last,100)/1000:0;
@@ -251,6 +299,7 @@ export const moon = {
       shore.render(elapsed,pan,close);
       gulls(elapsed);
       ripples(dt);boat(elapsed,step);
+      reflect(elapsed);
       shore.foreground(elapsed,pan,close);
     }
     frame=playing||rings.length||moon.flying||
