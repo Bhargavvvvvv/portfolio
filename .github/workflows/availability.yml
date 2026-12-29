@@ -28,7 +28,8 @@ jobs:
             curl -fsSL --max-time 15 --retry 2 "https://bhargav-joshi.is-a.dev/$page" -o "$RUNNER_TEMP/page.html"
             grep -Fq 'id="content"' "$RUNNER_TEMP/page.html"
             if [[ -z "$page" ]]; then
-              grep -Fq '<title>Bhargav Joshi — AI engineer in Stockholm</title>' "$RUNNER_TEMP/page.html"
+              grep -Fq '<title>bhargav joshi</title>' "$RUNNER_TEMP/page.html"
+              grep -Fq 'href="vinyl.svg"' "$RUNNER_TEMP/page.html"
               grep -Fq 'id="catalog"' "$RUNNER_TEMP/page.html"
               continue
             fi

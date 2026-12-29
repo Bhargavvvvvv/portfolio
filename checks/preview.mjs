@@ -21,12 +21,11 @@ const fileForPath = path => !path || path.endsWith('/') ? path + 'index.html' : 
 const inventory = [
   '404.html', 'Bhargav-Joshi.pdf', 'studio.css', 'page.js', 'record.js', 'backdrop.js', 'shore.js',
   'disc.js', 'pressing.json', 'now-playing.js', 'eras.webp', 'alpenglow.webp', 'sky-and-sail.webp',
-  'museum.webp', 'paperpal.webp', 'fan.svg',
+  'museum.webp', 'paperpal.webp', 'vinyl.svg', 'vinyl.png',
   ...['instrument-sans', 'libre-caslon-text', 'imfelldwpica', 'mrssaintdelafield', 'bebasneue', 'permanentmarker']
     .flatMap(name => ['lib/' + name + '.woff2', 'lib/' + name + '-license.txt']),
   'lib/imfelldwpica-regular.woff2', 'lib/instrument-sans-latin-ext.woff2',
   ...routes.map(fileForPath), ...sections.map(name => name + '.html'), 'redirect.js', '.nojekyll', 'CNAME', 'site.js', 'style.css',
-  ...Array.from({ length: 7 }, (_,i) => 'assets/fan/fold-' + (i+1) + '.png'),
   'builds/demos.css', 'builds/demos.js', 'assets/builds/tracks.svg',
   'assets/builds/pre-ai.webp', 'assets/builds/pre-ai-narrow.webp', 'assets/builds/trophies.svg',
   'assets/builds/answer.webp', 'assets/builds/answer-narrow.webp', 'assets/builds/companion.webp',
@@ -34,7 +33,7 @@ const inventory = [
   'assets/vapor.webp', 'assets/express.webp', 'assets/meadow.webp', 'assets/cosmos.webp', 'assets/vessels.webp', 'assets/sprites.svg',
   'assets/type/geist.woff2', 'assets/type/pixel.woff2', 'assets/type/LICENSE.txt', 'assets/type/geist.txt',
   'assets/type/spectral-medium.woff2', 'assets/type/spectral-license.txt',
-  'journey.css', 'assets/landmarks.svg', 'assets/activity.svg', 'assets/footer-icons.svg', 'assets/dopamigo.png', 'assets/syncognito.svg', 'assets/favicon.png', 'assets/locomotive.svg', 'assets/golden-fan.svg', 'assets/portrait-placeholder.svg', 'assets/Resume_Bhargav.pdf'
+  'journey.css', 'assets/landmarks.svg', 'assets/activity.svg', 'assets/footer-icons.svg', 'assets/dopamigo.png', 'assets/syncognito.svg', 'assets/favicon.png', 'assets/locomotive.svg', 'assets/portrait-placeholder.svg', 'assets/Resume_Bhargav.pdf'
 ];
 const files = await readdir('docs', { recursive: true, withFileTypes: true });
 assert.deepEqual(files.filter(f => !f.isDirectory()).map(f =>
@@ -73,7 +72,7 @@ assert.equal(resume.subarray(0,5).toString(), '%PDF-');
 assert.deepEqual(resume, await readFile('docs/assets/Resume_Bhargav.pdf'));
 
 async function checkCatalog(page, width) {
-  assert.equal(await page.title(), 'Bhargav Joshi — AI engineer in Stockholm');
+  assert.equal(await page.title(), 'bhargav joshi');
   assert.match(await page.locator('h1').textContent(), /this is me compiling/);
   const links = page.locator('a[href="Bhargav-Joshi.pdf"]');
   assert.equal(await links.count(), 2);
@@ -128,42 +127,6 @@ async function checkCatalog(page, width) {
   assert.equal(await page.locator('.release[aria-pressed=true]').count(), 0);
 }
 
-async function checkFan(browser) {
-  const page = await browser.newPage({ reducedMotion: 'no-preference' });
-  const open = base + 'assets/golden-fan.svg';
-  try {
-    await page.clock.install({ time: new Date(2026, 0, 1) });
-    await page.clock.pauseAt(new Date(2026, 0, 1, 0, 0, 1));
-    await page.goto(base + paper, { waitUntil: 'networkidle' });
-    const icon = page.locator('link[rel=icon]');
-    await icon.evaluate(link => {
-      window.fanFrames = [];
-      new MutationObserver(() => window.fanFrames.push(link.href))
-        .observe(link, { attributes:true, attributeFilter:['href'] });
-    });
-    await page.clock.runFor(4500);
-    const folds = Array.from({ length: 7 }, (_,i) => base + 'assets/fan/fold-' + (i+1) + '.png');
-    assert.deepEqual(await page.evaluate(() => window.fanFrames),
-      [...folds, ...folds.slice(0,-1).reverse(), open]);
-    // The animation only starts after all seven frames have decoded.
-    for (const url of folds) verifiedImages.add(url);
-    // A long open hold separates gestures. Switching motion off mid-fold
-    // must restore the static icon and cancel the remaining frames.
-    await page.clock.runFor(9500);
-    assert.equal(await icon.evaluate(el => el.href), open);
-    await page.clock.runFor(1400);
-    assert.notEqual(await icon.evaluate(el => el.href), open);
-    await page.emulateMedia({ reducedMotion:'reduce' });
-    // The browser delivers the media query change outside the virtual clock.
-    await page.locator('link[rel=icon][type="image/svg+xml"]').waitFor({ state:'attached', timeout:2000 });
-    assert.equal(await icon.evaluate(el => el.href), open);
-    const count = await page.evaluate(() => window.fanFrames.length);
-    await page.clock.runFor(15000);
-    assert.equal(await page.evaluate(() => window.fanFrames.length), count);
-  } finally {
-    await page.close();
-  }
-}
 async function checkSignature(page, reducedMotion) {
   const mark = page.locator('footer .signature');
   const paper = mark.locator('svg');
@@ -301,6 +264,16 @@ try {
       const response = await page.goto(base + route);
       assert.equal(response.status(), 200);
       assert(await page.locator('main#content').isVisible());
+      // Headless Chrome can skip favicon downloads. Decode both formats explicitly.
+      const icons = await page.locator('link[rel=icon]').evaluateAll(links =>
+        Promise.all(links.map(async link => {
+          const image = new Image();
+          image.src = link.href;
+          await image.decode();
+          return [link.type, link.href];
+        })));
+      assert.deepEqual(icons, [['image/png', base + 'vinyl.png'], ['image/svg+xml', base + 'vinyl.svg']]);
+      for (const [, url] of icons) verifiedImages.add(url);
       if (!route) {
         await checkCatalog(page, width);
       } else {
@@ -311,14 +284,6 @@ try {
         assert.equal(portrait.pathname + portrait.hash, '/portfolio/assets/sprites.svg#bhargav');
         assert(await character.evaluate(svg => svg.getBBox().width > 0), 'the header character did not render');
         if (route === 'builds/') await checkPortrait(character, reducedMotion);
-        // Full Chrome loads tab icons separately from document images.
-        const icon = page.locator('link[rel=icon]');
-        assert.equal(await icon.evaluate(link => link.href), base + 'assets/golden-fan.svg');
-        await icon.evaluate(async link => {
-          const image = new Image();
-          image.src = link.href;
-          await image.decode();
-        });
         assert(await page.locator('#local-time').innerText());
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         assert(await page.evaluate(() => [...document.images].every(img => img.complete && img.naturalWidth)));
@@ -401,7 +366,6 @@ try {
     await page.goto(base + section + '.html?ref=bookmark#content');
     await page.waitForURL(base + section + '/?ref=bookmark#content', { waitUntil: 'networkidle' });
   }
-  await checkFan(browser);
   const preview = await browser.newPage({ reducedMotion: 'reduce' });
   await preview.goto(base);
   await preview.goto(base + 'builds/index.html?signature=play#paperpal');
