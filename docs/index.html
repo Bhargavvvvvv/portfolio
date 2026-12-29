@@ -2,283 +2,238 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="I’m Bhargav Joshi, an AI engineer in Stockholm. I spent nearly three years at Infosys before moving from India to Sweden to study data science at KTH.">
-  <title>about · bhargav joshi</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.github.com https://bhargav-portfolio-spotify.b31461668.workers.dev; base-uri 'none'; form-action 'none'; object-src 'none'">
   <link rel="canonical" href="https://bhargav-joshi.is-a.dev/">
-  <link rel="icon" href="./assets/golden-fan.svg" type="image/svg+xml">
-  <link rel="preload" href="./assets/type/geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="./assets/type/pixel.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=735465d0419e">
-  <script src="./site.js"></script>
-  <script defer src="./waterfront.js"></script>
-  <script defer src="./seasons.js"></script>
-  <script defer src="./harbour.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bhargav Joshi — AI engineer in Stockholm</title>
+  <meta name="description" content="I'm Bhargav Joshi. I build AI tools for water negotiations and education, write open-source software, and listen to a lot of Taylor Swift.">
+  <meta name="theme-color" content="#0a1020">
+  <link rel="icon" href="fan.svg">
+  <link rel="preload" href="lib/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="lib/libre-caslon-text.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="lib/imfelldwpica.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="eras.webp" as="image">
+  <link rel="stylesheet" href="studio.css?v=11">
+  <link rel="preload" href="alpenglow.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="sky-and-sail.webp" as="image" fetchpriority="high">
+  <script type="module" src="page.js?v=10"></script>
+  <script defer src="disc.js"></script>
+  <script defer src="now-playing.js"></script>
+
 </head>
-<body id="top" class="about">
-  <a class="skip" href="#content">Skip to content</a>
-  <header>
-    <a class="home-link" href="./" aria-label="Bhargav Joshi, home"><svg aria-hidden="true" class="i-bhargav" width="42" height="42"><use href="./assets/sprites.svg?v=18e7e97859dd#bhargav"/></svg></a>
-    <nav aria-label="Primary">
-      <a href="./" aria-current="page">About<span aria-hidden="true" class="nav-mark"></span></a>
-      <a href="./builds/">Builds</a>
-      <a href="./writings/">Writings</a>
-      <a href="./journey/">Journey</a>
-    </nav>
-    <div class="place"><svg aria-hidden="true" class="i-clock" width="16" height="16"><use href="./assets/sprites.svg?v=18e7e97859dd#clock"/></svg> Stockholm <time id="local-time"></time></div>
-    <button id="theme" type="button" aria-label="Dark theme" aria-pressed="false" hidden>
-      <span class="sun"></span><span class="cloud"></span><span class="stars"></span>
-    </button>
+<body id="top">
+<svg class="defs" aria-hidden="true">
+  <symbol id="out" viewBox="0 0 24 24"><path d="M4 20 20 4M4 4h16v16"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19M13 3l9 9-9 9"/></symbol>
+  <symbol id="monogram"  aria-hidden="true"  viewBox="8 2 266 161">
+    <path id="ink-stem" d="M20 85C24 56 64 11 89 9C108 7 110 26 98 55C84 89 52 126 34 145Q23 157 27 151C49 123 79 82 92 53C104 26 103 10 88 11C65 13 27 56 20 85Z"/>
+    <path id="ink-loop" d="M46 76C23 86 21 78 30 68C45 50 99 24 127 26C154 29 130 57 77 73C146 55 110 100 56 107C18 112 0 90 28 74C5 94 32 109 59 104C96 97 143 60 78 75C70 77 65 74 72 72C103 63 155 28 123 28C99 28 44 53 33 69Q22 82 46 76Z"/>
+    <path id="ink-cross" d="M46 62C44 50 61 71 74 88Q91 111 109 116C85 114 64 77 51 68Q46 65 46 62Z"/>
+    <path id="ink-sweep" d="M27 150C73 103 162 56 220 43Q251 35 261 23C253 39 230 41 211 48C150 69 77 106 29 152Q23 156 27 150Z"/>
+  </symbol>
+</svg>
+
+<main id="content" class="wrap">
+  <canvas class="canopy" width="1600" height="840" aria-hidden="true"></canvas>
+  <div id="story">
+  <header class="intro">
+    <h1 tabindex="-1"><span class="wordmark">this is me <span>compiling</span></span> <em>(bhargav’s version)</em></h1>
+    <div>
+      <p>i moved from India to Stockholm for my master’s at KTH. i build AI tools for water negotiations at SIWI and for teachers in Tanzania with KTH AI Society.</p>
+      <p>i can code through Taylor Swift’s entire discography. i wish i could say it’s never been the same bug.</p>
+    </div>
   </header>
-  <main id="content">
-    <div class="mount">
-      <figure class="harbour" aria-label="A vintage Indian train passes Stockholm harbour behind a windswept meadow">
-        <div class="viewport">
-          <div class="world">
-            <img src="./assets/summer.webp" class="day" alt="Stockholm’s old town across the water" fetchpriority="high">
-            <img src="./assets/dusk.webp" class="dusk" alt="" hidden>
-            <canvas class="night" width="2172" height="724" aria-hidden="true"></canvas>
-            <img src="./assets/vapor.webp" class="clouds" alt="" hidden>
-            <img src="./assets/express.webp" class="railcar" alt="" hidden>
-            <img src="./assets/meadow.webp" class="field" alt="" hidden>
-            <img src="./assets/cosmos.webp" class="cosmos" alt="" hidden>
-            <img src="./assets/vessels.webp" class="vessels" alt="" hidden>
-            <canvas class="waterfront" width="1449" height="483" aria-hidden="true"></canvas>
-            <canvas class="foreground" aria-hidden="true"></canvas>
-            <canvas class="weather" aria-hidden="true"></canvas>
-            <button type="button" class="playback" aria-label="Pause train" aria-describedby="route" hidden></button>
-            <button type="button" class="meadow" aria-label="Scatter petals" hidden></button>
-          </div>
-        </div>
-        <button type="button" class="expand" hidden title="Enlarge landscape" aria-label="Enlarge landscape"><svg aria-hidden="true" class="i-expand" width="18" height="18"><use href="./assets/sprites.svg?v=18e7e97859dd#expand"/></svg><svg aria-hidden="true" class="i-close" width="18" height="18"><use href="./assets/sprites.svg?v=18e7e97859dd#close"/></svg></button>
-      </figure>
-    </div>
-    <dialog aria-label="Stockholm panorama" aria-describedby="route" id="panorama">
-      <div class="legend">
-        <span id="route">India → Sweden</span>
-        <span class="pan-help">Swipe to explore</span>
+  <section class="liner" aria-labelledby="era-title" hidden>
+    <div class="sleeve-title">
+      <p class="era-type"></p>
+      <h2 id="era-title" tabindex="-1" aria-live="polite"></h2>
+      <p id="tagline"></p>
+      <div class="source-links" hidden>
+        <p>each groove is a merged pull request. explore the record or pick a fix from the list.</p>
+        <a class="github" href="https://github.com/Bhargavvvvvv" target="_blank" rel="noopener">View GitHub profile <svg><use href="#out"/></svg></a>
       </div>
-    </dialog>
-    <div class="intro columns">
-      <section class="profile">
-        <h1>Bhargav Joshi</h1>
-        <div id="short" class="copy">
-          <p>I’m an AI engineer in Stockholm. I spent nearly three years at <a href="./journey/#infosys">Infosys</a> before moving from India to Sweden for my master’s in data science at <a href="./journey/#kth">KTH</a>.</p>
-          <p>At the <a href="./journey/#siwi">Stockholm International Water Institute</a>, I’m designing a simulation of how countries negotiate over water. With <a href="./journey/#society">KTH AI Society</a>, I help teachers in Tanzania turn course notes into exams.</p>
-          <p>I also lead a team of six videographers at THS Armada.</p>
-        </div>
-        <div id="long" class="copy" hidden>
-          <p>I studied information technology at the University of Mumbai. At Merkle, I automated checks on survey data. I later joined Infosys to build data validation tools and REST APIs.</p>
-          <p>Now I’m studying for a master’s in data science at KTH in Stockholm. At the <a href="./journey/#siwi">Stockholm International Water Institute</a>, I help design workshops where two countries negotiate over water. I’m building an adviser that answers delegates’ questions using their briefings and the handbook.</p>
-          <p>At <a href="./journey/#society">KTH AI Society</a>, I work on tools that let Tanzanian teachers turn their course materials into exams. We improved retrieval accuracy by 40%.</p>
-          <p>I lead six videographers at THS Armada, edit footage for KTH Formula Student, and help international students settle into Stockholm. I also made <a href="https://trysyncognito.pages.dev/" target="_blank" rel="noopener">Syncognito</a> for anyone who’s ever forgotten to clap before a take.</p>
-        </div>
-        <div class="links socials">
-          <a href="mailto:bhargavjoshie@gmail.com"><svg aria-hidden="true" class="i-envelope" width="18" height="18"><use href="./assets/sprites.svg?v=18e7e97859dd#envelope"/></svg>Email</a>
-          <a href="https://github.com/Bhargavvvvvv" target="_blank" rel="noopener"><svg aria-hidden="true" class="i-github" width="19" height="19"><use href="./assets/footer-icons.svg#github"/></svg>GitHub</a>
-          <a href="./assets/Resume_Bhargav.pdf" target="_blank" rel="noopener"><svg aria-hidden="true" class="i-doc" width="18" height="18"><use href="./assets/sprites.svg?v=18e7e97859dd#doc"/></svg>Resume</a>
-          <div id="bio-switch" hidden>
-            <button type="button" data-length="long" aria-expanded="false" aria-controls="long">More<span> about me</span> <svg aria-hidden="true" class="i-next" width="14" height="14"><use href="./assets/sprites.svg?v=18e7e97859dd#next"/></svg></button>
-            <button type="button" data-length="short" aria-expanded="true" aria-controls="long" hidden>Show less <svg aria-hidden="true" class="i-next" width="14" height="14"><use href="./assets/sprites.svg?v=18e7e97859dd#next"/></svg></button>
-          </div>
-        </div>
-      </section>
-      <section class="experience">
-        <div class="section-head"><h2>Experience</h2><a href="./journey/">Full journey <svg aria-hidden="true" class="i-arrow" width="16" height="16"><use href="./assets/sprites.svg?v=18e7e97859dd#arrow"/></svg></a></div>
-        <ol role="list">
-          <li class="current"><a href="./journey/#siwi">
-            <span class="employer"><strong>SIWI</strong><span class="date">Oct 2026 – present</span></span>
-            <span class="role">AI System Designer Intern</span>
-            <p>I’m building an AI adviser for water negotiations.</p>
-          </a></li>
-          <li class="current"><a href="./journey/#society">
-            <span class="employer"><strong>KTH AI Society</strong><span class="date">Apr 2026 – present</span></span>
-            <span class="role">AI Engineer</span>
-            <p>Our team improved retrieval accuracy by 40%.</p>
-          </a></li>
-          <li><a href="./journey/#infosys">
-            <span class="employer"><strong>Infosys</strong><span class="date">2022 – 2025</span></span>
-            <span class="role">Specialist Programmer</span>
-            <p>I built APIs for ICICI Bank’s gold loan auctions.</p>
-          </a></li>
-          <li><a href="./journey/#merkle">
-            <span class="employer"><strong>Merkle</strong><span class="date">2022</span></span>
-            <span class="role">Associate Analyst</span>
-            <p>My dashboards saved over 40 hours a month.</p>
-          </a></li>
-        </ol>
-      </section>
+      <div class="choices" hidden role="group" aria-label="Choose a project"><button aria-pressed="true" aria-controls="app-0"><span>01</span>Syncognito<svg><use href="#arrow"/></svg></button><button aria-pressed="false" aria-controls="app-1"><span>02</span>Support Pack<svg><use href="#arrow"/></svg></button><button aria-pressed="false" aria-controls="app-2"><span>03</span>Pre-AI<svg><use href="#arrow"/></svg></button><button aria-pressed="false" aria-controls="app-3"><span>04</span>Dopamigo<svg><use href="#arrow"/></svg></button><button aria-pressed="false" aria-controls="app-4"><span>05</span>PaperPal<svg><use href="#arrow"/></svg></button></div>
     </div>
-    <section class="featured">
-      <div class="section-head"><h2>Selected builds</h2><a href="./builds/">All builds <svg aria-hidden="true" class="i-arrow" width="16" height="16"><use href="./assets/sprites.svg?v=18e7e97859dd#arrow"/></svg></a></div>
-      <div class="work">
-        <ul class="highlights" role="list">
-          <li><a href="https://trysyncognito.pages.dev/" target="_blank" rel="noopener">
-            <div class="sample sound-sample" aria-hidden="true">
-              <div><span>Cam A</span><svg><use href="./assets/builds/tracks.svg#a"/></svg></div>
-              <div><span>Cam B</span><svg><use href="./assets/builds/tracks.svg#b"/></svg></div>
-              <div><span>Cam C</span><svg><use href="./assets/builds/tracks.svg#c"/></svg></div>
-              <div><span>Mic</span><svg><use href="./assets/builds/tracks.svg#mic"/></svg></div>
-            </div>
-            <span class="project-name"><svg aria-hidden="true" class="i-syncognito" width="32" height="32" viewBox="0 0 24 24"><use href="./assets/sprites.svg?v=18e7e97859dd#syncognito"/><use class="earcups" href="./assets/sprites.svg?v=18e7e97859dd#earcups"/></svg><strong>Syncognito</strong><svg aria-hidden="true" class="i-out" width="16" height="16"><use href="./assets/sprites.svg?v=18e7e97859dd#out"/></svg></span>
-            <p>In my browser test, Syncognito lined up 12 clips by sound in six seconds.</p>
-          </a></li>
-          <li><a href="https://humansdidthis.pages.dev/" target="_blank" rel="noopener">
-            <div class="sample"><img src="./assets/builds/pre-ai.webp" width="1110" height="642" alt=""></div>
-            <span class="project-name"><svg aria-hidden="true" class="i-pre-ai" width="32" height="32" viewBox="0 0 32 32"><use href="./assets/sprites.svg?v=18e7e97859dd#pre-ai"/><use class="brain-spark" href="./assets/sprites.svg?v=18e7e97859dd#brain-spark"/></svg><strong>Pre-AI</strong><svg aria-hidden="true" class="i-out" width="16" height="16"><use href="./assets/sprites.svg?v=18e7e97859dd#out"/></svg></span>
-            <p>I built a museum for the internet before ChatGPT. Nominate a post for the Hall of Fame.</p>
-          </a></li>
-          <li><a href="https://github.com/Bhargavvvvvv/Dopamigo" target="_blank" rel="noopener">
-            <div class="sample focus-sample" aria-hidden="true">
-              <span>Open your notes and write the first bullet.</span>
-              <img src="./assets/builds/companion.webp" width="364" height="364" alt="">
-            </div>
-            <span class="project-name"><svg aria-hidden="true" class="i-dopamigo" width="32" height="32" viewBox="0 0 24 24"><use href="./assets/sprites.svg?v=18e7e97859dd#dopamigo"/><use class="cat-eyes" href="./assets/sprites.svg?v=18e7e97859dd#cat-eyes"/></svg><strong>Dopamigo</strong><svg aria-hidden="true" class="i-out" width="16" height="16"><use href="./assets/sprites.svg?v=18e7e97859dd#out"/></svg></span>
-            <p>When you return to a task on your Mac, your notes, links and next step are right there.</p>
-          </a></li>
-        </ul>
-        <ul class="more-builds" role="list">
-          <li><a href="https://github.com/Bhargavvvvvv/PaperPal" target="_blank" rel="noopener">
-            <span class="project-name"><svg aria-hidden="true" class="i-paperpal" width="32" height="32" viewBox="0 0 24 24"><use href="./assets/sprites.svg?v=18e7e97859dd#paperpal"/><use class="paper-turn" href="./assets/sprites.svg?v=18e7e97859dd#paper-turn"/></svg><strong>PaperPal</strong><svg aria-hidden="true" class="i-out" width="16" height="16"><use href="./assets/sprites.svg?v=18e7e97859dd#out"/></svg></span>
-            <p>Ask questions about research papers</p>
-          </a></li>
-          <li><a href="https://github.com/Bhargavvvvvv/support-pack" target="_blank" rel="noopener">
-            <span class="project-name"><svg aria-hidden="true" class="i-support-pack" width="32" height="32" viewBox="0 0 24 24"><use href="./assets/sprites.svg?v=18e7e97859dd#support-pack"/><use class="folder-file" href="./assets/sprites.svg?v=18e7e97859dd#folder-file"/><use class="folder-front" href="./assets/sprites.svg?v=18e7e97859dd#folder-front"/></svg><strong>Support Pack</strong><svg aria-hidden="true" class="i-out" width="16" height="16"><use href="./assets/sprites.svg?v=18e7e97859dd#out"/></svg></span>
-            <p>Turn browser logs into support tickets</p>
-          </a></li>
-        </ul>
+    <div class="details">
+        <div class="entry notes" hidden>
+          <h3>B.E. in information technology</h3>
+          <p>i co-authored a paper on cryptocurrency price analysis while studying in Mumbai. the paper is from 2021. please don’t take investment advice from undergraduate me.</p>
+          <a href="https://www.ijcrt.org/papers/IJCRT2106763.pdf" target="_blank" rel="noopener">read the paper <svg><use href="#out"/></svg></a>
+        </div>
+        <div class="entry notes" hidden>
+          <h3>Infosys · specialist programmer</h3>
+          <p>i built REST APIs and Python and SQL checks for ICICI Bank’s gold loan auctions and Sight Connect. my Jenkins tests helped cut defects by 30%.</p>
+          <h3>Merkle · associate analyst</h3>
+          <p>my survey checks caught 200+ inconsistencies and cut manual processing by 75%. my Power BI and Excel dashboards saved 40+ hours a month.</p>
+        </div>
+        <div class="entry notes" hidden>
+          <h3>MSc in data science</h3>
+          <p>i moved from India to Stockholm for my master’s at KTH. one problem i keep coming back to here is how to give a model enough context to answer a question without giving it someone else’s private information.</p>
+          <a href="Bhargav-Joshi.pdf" target="_blank" rel="noopener">read my resume <svg><use href="#out"/></svg></a>
+        </div>
+        <div class="entry notes" hidden>
+          <h3>SIWI · AI system designer intern</h3>
+          <p>i built an AI adviser that keeps delegates’ briefings private. my LangGraph workflow drafts water negotiation scenarios for up to 10 delegations.</p>
+          <h3>KTH AI Society · AI engineer</h3>
+          <p>i improved Twiga’s PDF ingestion and vector search, helping raise retrieval accuracy by 40%. my exam generator flags questions that give away other answers.</p>
+        </div>
+        <div class="entry pressing" id="source" data-state="loading" hidden>
+          <p id="count" role="status">Loading merged pull requests…</p>
+          <button id="retry" hidden>retry GitHub</button>
+    <div id="grooves" tabindex="0" aria-label="Merged pull requests" role="region" aria-busy="true">
+      <div class="skeleton" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+  </div>
+        <div id="projects" class="entry projects" hidden>
+        <div class="apps" aria-live="polite"><article id="app-0">
+      <h3><a href="https://trysyncognito.pages.dev/" rel="noopener" target="_blank">Syncognito <svg><use href="#out"/></svg></a></h3>
+      <p>i sync cameras and mics by matching their audio. on eight clips, i cut matching time from 3,189 ms to 35 ms, excluding decoding.</p>
+      <div class="sample audio">
+        <div class="tracks">
+          <div>Cam A<svg viewBox="0 0 240 30" preserveAspectRatio="none"></svg></div>
+          <div>Cam B<svg viewBox="0 0 240 30" preserveAspectRatio="none"></svg></div>
+          <div>Mic<svg viewBox="0 0 240 30" preserveAspectRatio="none"></svg></div>
+        </div>
+        <div class="run"><output>3 sample tracks</output><button type="button" disabled>Sync tracks</button></div>
       </div>
-    </section>
-    <section class="pulls" id="pull-requests" aria-labelledby="pull-heading">
-      <h2 id="pull-heading">Open source contributions</h2>
-      <svg width="0" height="0" aria-hidden="true" class="merge-symbol">
-        <symbol id="merge-mark" viewBox="0 0 20 24">
-          <g stroke="currentColor" stroke-width="1.7" fill="none">
-            <path d="M5 6v12M5 7c0 6 6 6 8 6"/>
-            <circle cx="5" cy="4" r="2.3"/><circle cx="5" cy="20" r="2.3"/><circle cx="15.5" cy="13" r="2.3"/>
-          </g>
-        </symbol>
-      </svg>
-      <!-- merged pulls -->
-      <span class="meta">13 merged PRs</span>
-      <ol class="pull-list" role="list" aria-label="My pull requests, most recently merged first" tabindex="0">
-        <li><a href="https://github.com/saksham10arora-dotcom/ecx/pull/315" target="_blank" rel="noopener">
-          <svg width="20" height="24" aria-hidden="true"><use href="#merge-mark"/></svg>
-          <span><strong>Retry failed image indexing when the vault is unchanged</strong><small>saksham10arora-dotcom/ecx · #315
-            <span class="repo-stars" role="img" aria-label="198 GitHub stars for saksham10arora-dotcom/ecx" title="198 GitHub stars for saksham10arora-dotcom/ecx"><span aria-hidden="true">★</span> 198</span>
-          </small></span>
-          <time class="date" datetime="2026-12-28T05:04:48Z">28 Dec 2026</time>
-        </a></li>
-        <li><a href="https://github.com/FuzzyGrim/Yamtrack/pull/1874" target="_blank" rel="noopener">
-          <svg width="20" height="24" aria-hidden="true"><use href="#merge-mark"/></svg>
-          <span><strong>Document the HTTP 403 workaround for public Trakt imports</strong><small>FuzzyGrim/Yamtrack · #1874
-            <span class="repo-stars" role="img" aria-label="3,990 GitHub stars for FuzzyGrim/Yamtrack" title="3,990 GitHub stars for FuzzyGrim/Yamtrack"><span aria-hidden="true">★</span> 3,990</span>
-          </small></span>
-          <time class="date" datetime="2026-12-27T22:43:25Z">27 Dec 2026</time>
-        </a></li>
-        <li><a href="https://github.com/lingdojo/kana-dojo/pull/36470" target="_blank" rel="noopener">
-          <svg width="20" height="24" aria-hidden="true"><use href="#merge-mark"/></svg>
-          <span><strong>content: add new anime quote</strong><small>lingdojo/kana-dojo · #36470
-            <span class="repo-stars" role="img" aria-label="4,069 GitHub stars for lingdojo/kana-dojo" title="4,069 GitHub stars for lingdojo/kana-dojo"><span aria-hidden="true">★</span> 4,069</span>
-          </small></span>
-          <time class="date" datetime="2026-12-27T19:15:32Z">27 Dec 2026</time>
-        </a></li>
-        <li><a href="https://github.com/is-a-dev/register/pull/64097" target="_blank" rel="noopener">
-          <svg width="20" height="24" aria-hidden="true"><use href="#merge-mark"/></svg>
-          <span><strong>Add bhargav-joshi.json for domain configuration</strong><small>is-a-dev/register · #64097
-            <span class="repo-stars" role="img" aria-label="12,260 GitHub stars for is-a-dev/register" title="12,260 GitHub stars for is-a-dev/register"><span aria-hidden="true">★</span> 12,260</span>
-          </small></span>
-          <time class="date" datetime="2026-12-06T17:14:09Z">6 Dec 2026</time>
-        </a></li>
-        <li><a href="https://github.com/Tanzania-AI-Community/twiga/pull/374" target="_blank" rel="noopener">
-          <svg width="20" height="24" aria-hidden="true"><use href="#merge-mark"/></svg>
-          <span><strong>fix: replace MiniMax M3 with GLM and add DeepSeek fallback</strong><small>Tanzania-AI-Community/twiga · #374
-            <span class="repo-stars" role="img" aria-label="55 GitHub stars for Tanzania-AI-Community/twiga" title="55 GitHub stars for Tanzania-AI-Community/twiga"><span aria-hidden="true">★</span> 55</span>
-          </small></span>
-          <time class="date" datetime="2026-11-04T18:42:42Z">4 Nov 2026</time>
-        </a></li>
-        <li><a href="https://github.com/armada-ths/armada.nu/pull/327" target="_blank" rel="noopener">
-          <svg width="20" height="24" aria-hidden="true"><use href="#merge-mark"/></svg>
-          <span><strong>feat(blog): add a carousel for CMS-managed header images</strong><small>armada-ths/armada.nu · #327
-            <span class="repo-stars" role="img" aria-label="0 GitHub stars for armada-ths/armada.nu" title="0 GitHub stars for armada-ths/armada.nu"><span aria-hidden="true">★</span> 0</span>
-          </small></span>
-          <time class="date" datetime="2026-10-02T21:37:22Z">2 Oct 2026</time>
-        </a></li>
-        <li><a href="https://github.com/armada-ths/ArmadaCMS/pull/113" target="_blank" rel="noopener">
-          <svg width="20" height="24" aria-hidden="true"><use href="#merge-mark"/></svg>
-          <span><strong>feat: support multiple header images in the CMS</strong><small>armada-ths/ArmadaCMS · #113
-            <span class="repo-stars" role="img" aria-label="0 GitHub stars for armada-ths/ArmadaCMS" title="0 GitHub stars for armada-ths/ArmadaCMS"><span aria-hidden="true">★</span> 0</span>
-          </small></span>
-          <time class="date" datetime="2026-10-02T21:34:54Z">2 Oct 2026</time>
-        </a></li>
-        <li><a href="https://github.com/armada-ths/armada.nu/pull/320" target="_blank" rel="noopener">
-          <svg width="20" height="24" aria-hidden="true"><use href="#merge-mark"/></svg>
-          <span><strong>feat: improve exhibitor events page (#288)</strong><small>armada-ths/armada.nu · #320
-            <span class="repo-stars" role="img" aria-label="0 GitHub stars for armada-ths/armada.nu" title="0 GitHub stars for armada-ths/armada.nu"><span aria-hidden="true">★</span> 0</span>
-          </small></span>
-          <time class="date" datetime="2026-09-28T20:43:00Z">28 Sep 2026</time>
-        </a></li>
-        <li><a href="https://github.com/Tanzania-AI-Community/twiga/pull/336" target="_blank" rel="noopener">
-          <svg width="20" height="24" aria-hidden="true"><use href="#merge-mark"/></svg>
-          <span><strong>fix: restore exercise generation and improve failure logging</strong><small>Tanzania-AI-Community/twiga · #336
-            <span class="repo-stars" role="img" aria-label="55 GitHub stars for Tanzania-AI-Community/twiga" title="55 GitHub stars for Tanzania-AI-Community/twiga"><span aria-hidden="true">★</span> 55</span>
-          </small></span>
-          <time class="date" datetime="2026-09-10T14:05:57Z">10 Sep 2026</time>
-        </a></li>
-        <li><a href="https://github.com/Tanzania-AI-Community/twiga/pull/333" target="_blank" rel="noopener">
-          <svg width="20" height="24" aria-hidden="true"><use href="#merge-mark"/></svg>
-          <span><strong>fix: Duplicate assistant messages sent to LLM as chat history</strong><small>Tanzania-AI-Community/twiga · #333
-            <span class="repo-stars" role="img" aria-label="55 GitHub stars for Tanzania-AI-Community/twiga" title="55 GitHub stars for Tanzania-AI-Community/twiga"><span aria-hidden="true">★</span> 55</span>
-          </small></span>
-          <time class="date" datetime="2026-09-10T14:05:36Z">10 Sep 2026</time>
-        </a></li>
-        <li><a href="https://github.com/armada-ths/armada.nu/pull/296" target="_blank" rel="noopener">
-          <svg width="20" height="24" aria-hidden="true"><use href="#merge-mark"/></svg>
-          <span><strong>feat: redesign exhibitor timeline</strong><small>armada-ths/armada.nu · #296
-            <span class="repo-stars" role="img" aria-label="0 GitHub stars for armada-ths/armada.nu" title="0 GitHub stars for armada-ths/armada.nu"><span aria-hidden="true">★</span> 0</span>
-          </small></span>
-          <time class="date" datetime="2026-08-27T12:39:32Z">27 Aug 2026</time>
-        </a></li>
-        <li><a href="https://github.com/Mxoa/Transformer-based-Date-Normalization/pull/1" target="_blank" rel="noopener">
-          <svg width="20" height="24" aria-hidden="true"><use href="#merge-mark"/></svg>
-          <span><strong>data files</strong><small>Mxoa/Transformer-based-Date-Normalization · #1
-            <span class="repo-stars" role="img" aria-label="0 GitHub stars for Mxoa/Transformer-based-Date-Normalization" title="0 GitHub stars for Mxoa/Transformer-based-Date-Normalization"><span aria-hidden="true">★</span> 0</span>
-          </small></span>
-          <time class="date" datetime="2026-05-17T10:10:32Z">17 May 2026</time>
-        </a></li>
-        <li><a href="https://github.com/Tanzania-AI-Community/twiga/pull/266" target="_blank" rel="noopener">
-          <svg width="20" height="24" aria-hidden="true"><use href="#merge-mark"/></svg>
-          <span><strong>Improvement/avoid repeated questions</strong><small>Tanzania-AI-Community/twiga · #266
-            <span class="repo-stars" role="img" aria-label="55 GitHub stars for Tanzania-AI-Community/twiga" title="55 GitHub stars for Tanzania-AI-Community/twiga"><span aria-hidden="true">★</span> 55</span>
-          </small></span>
-          <time class="date" datetime="2026-04-19T17:27:47Z">19 Apr 2026</time>
-        </a></li>
-      </ol>
-      <!-- end merged pulls -->
-    </section>
-    <div class="columns notebook" id="now">
-      <section class="now copy">
-        <div class="section-head"><h2>What I’m working on</h2></div>
-        <p>I’ve been testing how much sound it takes to sync a shoot. In the <a href="https://trysyncognito.pages.dev/" target="_blank" rel="noopener">Syncognito demo</a>, the mic goes silent for 4.4 seconds out of nine. It still lines up with all three cameras.</p>
-      </section>
-      <section>
-        <div class="section-head"><h2>Latest writing</h2></div>
-        <a class="article-link" href="./writings/cryptocurrency-price-analysis/"><span>Cryptocurrency Price Analysis Using Machine Learning and Artificial Intelligence</span> <svg aria-hidden="true" class="i-arrow" width="18" height="18"><use href="./assets/sprites.svg?v=18e7e97859dd#arrow"/></svg></a>
-        <p class="meta">IJCRT · June 2021</p>
-      </section>
-      <section class="activity">
-        <div class="section-head"><h2>GitHub activity</h2><a href="https://github.com/Bhargavvvvvv" target="_blank" rel="noopener">@Bhargavvvvvv <svg aria-hidden="true" class="i-out" width="16" height="16"><use href="./assets/sprites.svg?v=18e7e97859dd#out"/></svg></a></div>
-        <a href="https://github.com/Bhargavvvvvv" target="_blank" rel="noopener"><img class="calendar" src="./assets/activity.svg" alt="GitHub contribution calendar"></a>
-        <small class="calendar-period">09 Aug 2026 – 24 Dec 2026</small>
-      </section>
+    </article><article id="app-1" hidden>
+      <h3><a href="https://github.com/Bhargavvvvvv/support-pack" rel="noopener" target="_blank">Support Pack <svg><use href="#out"/></svg></a></h3>
+      <p>i built a Python tool that connects network requests to console errors, redacts sensitive data locally and turns the evidence into a support ticket.</p>
+      <div class="sample logs">
+        <pre><span>checkout.har
+POST /cart  503   id=8f2
+email=alex@example.com</span>
+<span>console.log
+[8f2] Payment timed out</span></pre>
+        <div class="run"><output>2 sample files</output><button type="button" disabled>Build ticket</button></div>
+      </div>
+    </article>
+    <article id="app-2" hidden>
+      <h3><a href="https://humansdidthis.pages.dev/" target="_blank" rel="noopener">Pre-AI <svg><use href="#out"/></svg></a></h3>
+      <p>i made a museum of the internet before ChatGPT. we were perfectly capable of being weird on our own.</p>
+      <a href="https://humansdidthis.pages.dev/" target="_blank" rel="noopener"><img width="1110" height="642" src="museum.webp" loading="lazy" alt="Pre-AI museum homepage"></a>
+    </article>
+    <article id="app-3" hidden>
+      <h3><a href="https://github.com/Bhargavvvvvv/Dopamigo" target="_blank" rel="noopener">Dopamigo <svg><use href="#out"/></svg></a></h3>
+      <p>i built Dopamigo to break assignments into steps and bring back my notes when i pick up where i left off.</p>
+      <div class="sample steps"><strong>Finish the retrieval benchmark</strong>
+        <label><input type="checkbox" checked> Pick the test documents</label>
+        <label><input type="checkbox"> Run the baseline</label>
+        <label><input type="checkbox"> Compare the results</label>
+        <output></output>
+      </div>
+    </article>
+    <article id="app-4" hidden>
+      <h3><a href="https://github.com/Bhargavvvvvv/PaperPal" target="_blank" rel="noopener">PaperPal <svg><use href="#out"/></svg></a></h3>
+      <p>i wanted to check an AI answer against the exact lines in my PDF. PaperPal uses FAISS for retrieval and runs Llama 3.1 locally through Ollama.</p>
+      <img width="1040" height="624" src="paperpal.webp" loading="lazy" alt="PaperPal displaying a benchmark answer with its source">
+    </article>
     </div>
-  </main>
-  <footer>
-    <a class="signature" href="./" aria-label="Bhargav Joshi, back to top"><svg aria-hidden="true" width="133" height="80.5"><use href="./assets/sprites.svg?v=18e7e97859dd#signature"/></svg></a>
-    <a href="https://github.com/Bhargavvvvvv" target="_blank" rel="noopener">GitHub</a>
-    <a href="mailto:bhargavjoshie@gmail.com"><svg aria-hidden="true" class="i-envelope" width="18" height="18"><use href="./assets/sprites.svg?v=18e7e97859dd#envelope"/></svg>Email</a>
-    <a href="./privacy/">Privacy</a>
-  </footer>
+  </div>
+    </div>
+  </section>
+  </div>
+  <section id="catalog" aria-labelledby="catalog-name">
+    <div class="harbour" aria-hidden="true">
+      <img hidden class="range" src="alpenglow.webp" alt="">
+      <img hidden class="weather" src="sky-and-sail.webp" alt="">
+      <noscript><img class="poster" src="alpenglow.webp" width="2172" height="724" alt=""></noscript>
+      <canvas width="1536" height="1024"></canvas>
+    </div>
+    <div class="harbour-controls" hidden>
+      <button class="sail-control" type="button" aria-label="Pause sailboat"></button>
+      <button class="water-control" type="button" aria-label="Make a ripple in the water"></button>
+    </div>
+    <div class="lunar-orbit" hidden>
+      <canvas id="merges" width="1120" height="1120" hidden></canvas>
+      <button class="lunar-control" aria-label="Pause record"></button>
+    </div>
+    <div class="flight" aria-hidden="true"></div>
+    <div class="catalog-heading">
+      <h2 id="catalog-name">catalog</h2>
+      <p class="catalog-hint">
+        <svg viewBox="0 0 74 52" aria-hidden="true">
+          <path d="M70 6C42 5 19 14 9 45M6 29Q7 39 8 47Q16 40 25 36"/>
+        </svg>
+        <span><span class="click">click</span><span class="tap">tap</span> a record to explore</span>
+      </p>
+      <button class="home" type="button" aria-controls="story" hidden><svg aria-hidden="true"><use href="#arrow"/></svg> about me</button>
+    </div>
+    <div class="bin">
+      <button class="release mumbai" data-era="debut" aria-controls="story" aria-pressed="false">
+        <span class="pack" aria-hidden="true">
+          <span class="vinyl"><span class="label"></span></span>
+          <span class="jacket"><i>the debut era</i><small>mumbai</small><b>BJ–01 bhargav joshi</b></span>
+        </span>
+        <span class="caption"><strong>the debut era</strong><span>where everything started.</span></span>
+      </button>
+      <button class="release corporate" data-era="corporate" aria-controls="story" aria-pressed="false">
+        <span class="pack" aria-hidden="true">
+          <span class="vinyl"><span class="label"></span></span>
+          <span class="jacket"><i>the corporate<br>era</i><small>india</small><b>BJ–02 bhargav joshi</b></span>
+        </span>
+        <span class="caption"><strong>the corporate era</strong><span>learning to build at scale.</span></span>
+      </button>
+      <button class="release stockholm" data-era="northern-lights" aria-controls="story" aria-pressed="false">
+        <span class="pack" aria-hidden="true">
+          <span class="vinyl"><span class="label"></span></span>
+          <span class="jacket"><i>the northern<br>lights era</i><small>stockholm</small><b>BJ–03 bhargav joshi</b></span>
+        </span>
+        <span class="caption"><strong>the northern lights era</strong><span>a new country and a fresh start.</span></span>
+      </button>
+      <button class="release ai" data-era="mastermind" aria-controls="story" aria-pressed="false">
+        <span class="pack" aria-hidden="true">
+          <span class="vinyl"><span class="label"></span></span>
+          <span class="jacket"><i>the<br>mastermind<br>era</i><small>vol. iv</small><b>BJ–04 bhargav joshi</b></span>
+        </span>
+        <span class="caption"><strong>the mastermind era</strong><span>building intelligent systems.</span></span>
+      </button>
+      <button class="release collaboration" data-era="collaboration" aria-controls="story" aria-pressed="false">
+        <span class="pack" aria-hidden="true">
+          <span class="vinyl"><span class="label"></span></span>
+          <span class="jacket"><i>the<br>collaboration<br>era</i><small>open source</small><b>BJ–05 bhargav joshi</b></span>
+        </span>
+        <span class="caption"><strong>the collaboration era</strong><span>contributing beyond my own repositories.</span></span>
+      </button>
+      <button class="release midnights" data-era="midnights" aria-controls="story" aria-pressed="false">
+        <span class="pack" aria-hidden="true">
+          <span class="vinyl"><span class="label"></span></span>
+          <span class="jacket"><i>the<br>midnights<br>era</i><small>projects</small><b>BJ–06 bhargav joshi</b></span>
+        </span>
+        <span class="caption"><strong>the midnights era</strong><span>questionable sleep schedules, good projects.</span></span>
+      </button>
+
+    </div>
+  </section>
+</main>
+<footer class="wrap">
+  <a class="sign" href="#top" aria-label="Back to top"><svg><use href="#monogram"/></svg></a>
+  <a class="spotify" href="https://open.spotify.com/user/hg3ou2i2tblzr69wxactm2vmy" target="_blank" rel="noopener noreferrer">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="11.6" fill="currentColor" stroke="none"/>
+      <g stroke="var(--base)" stroke-linecap="round">
+        <path d="M5 8.3Q12 6.1 19.3 10" stroke-width="2.1"/>
+        <path d="M5.9 12Q12 10.1 18 13.4"/>
+        <path d="M6.7 15.4Q12.4 14 16.9 16.6" stroke-width="1.45"/>
+      </g>
+    </svg>
+    <span class="profile-link">check out my Spotify <svg aria-hidden="true"><use href="#out"/></svg></span>
+    <span class="track-info">
+      <span class="track-label">what bhargav is listening to</span>
+      <span class="track-line">
+        <span class="live-status"><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>live</span>
+        <span class="track-title" aria-live="polite" aria-atomic="true"></span>
+      </span>
+    </span>
+  </a>
+  <div class="footer-links">
+    <button id="harbour-motion" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9q2.5 3 5 0t5 0 5 0 5 0M2 15q2.5 3 5 0t5 0 5 0 5 0"/></svg>
+    </button>
+    <a href="Bhargav-Joshi.pdf" target="_blank" rel="noopener">resume <svg><use href="#out"/></svg></a>
+    <a href="https://github.com/Bhargavvvvvv" target="_blank" rel="noopener">github <svg><use href="#out"/></svg></a>
+    <a href="mailto:bhargavjoshie@gmail.com">email me <svg><use href="#out"/></svg></a>
+  </div>
+</footer>
+
 </body>
 </html>

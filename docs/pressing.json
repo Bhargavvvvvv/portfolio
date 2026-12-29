@@ -1,0 +1,92 @@
+[
+  [
+    "https://github.com/rasonyang/freesbc/pull/555",
+    "edge: skip registration change logs for successful REGISTER queries",
+    "2026-12-29T01:11:47Z",
+    494
+  ],
+  [
+    "https://github.com/igerber/diff-diff/pull/1279",
+    "fix: reject unit and time covariates in ImputationDiD and TwoStageDiD",
+    "2026-12-28T20:32:51Z",
+    425
+  ],
+  [
+    "https://github.com/saksham10arora-dotcom/ecx/pull/315",
+    "Retry failed image indexing when the vault is unchanged",
+    "2026-12-28T05:04:48Z",
+    199
+  ],
+  [
+    "https://github.com/FuzzyGrim/Yamtrack/pull/1874",
+    "Document the HTTP 403 workaround for public Trakt imports",
+    "2026-12-27T22:43:25Z",
+    3991
+  ],
+  [
+    "https://github.com/lingdojo/kana-dojo/pull/36470",
+    "content: add new anime quote",
+    "2026-12-27T19:15:32Z",
+    4070
+  ],
+  [
+    "https://github.com/is-a-dev/register/pull/64097",
+    "Add bhargav-joshi.json for domain configuration",
+    "2026-12-06T17:14:09Z",
+    12263
+  ],
+  [
+    "https://github.com/Tanzania-AI-Community/twiga/pull/374",
+    "fix: replace MiniMax M3 with GLM and add DeepSeek fallback",
+    "2026-11-04T18:42:42Z",
+    55
+  ],
+  [
+    "https://github.com/armada-ths/armada.nu/pull/327",
+    "feat(blog): add a carousel for CMS-managed header images",
+    "2026-10-02T21:37:22Z",
+    0
+  ],
+  [
+    "https://github.com/armada-ths/ArmadaCMS/pull/113",
+    "feat: support multiple header images in the CMS",
+    "2026-10-02T21:34:54Z",
+    0
+  ],
+  [
+    "https://github.com/armada-ths/armada.nu/pull/320",
+    "feat: improve exhibitor events page (#288)",
+    "2026-09-28T20:43:00Z",
+    0
+  ],
+  [
+    "https://github.com/Tanzania-AI-Community/twiga/pull/336",
+    "fix: restore exercise generation and improve failure logging",
+    "2026-09-10T14:05:57Z",
+    55
+  ],
+  [
+    "https://github.com/Tanzania-AI-Community/twiga/pull/333",
+    "fix: Duplicate assistant messages sent to LLM as chat history",
+    "2026-09-10T14:05:36Z",
+    55
+  ],
+  [
+    "https://github.com/armada-ths/armada.nu/pull/296",
+    "feat: redesign exhibitor timeline",
+    "2026-08-27T12:39:32Z",
+    0
+  ],
+  [
+    "https://github.com/Mxoa/Transformer-based-Date-Normalization/pull/1",
+    "data files",
+    "2026-05-17T10:10:32Z",
+    0
+  ],
+  [
+    "https://github.com/Tanzania-AI-Community/twiga/pull/266",
+    "Improvement/avoid repeated questions",
+    "2026-04-19T17:27:47Z",
+    55
+  ]
+]
