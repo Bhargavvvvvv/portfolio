@@ -10,6 +10,12 @@ The homepage in `docs/index.html` presents six chapters as a record collection. 
 
 Replace both `docs/Bhargav-Joshi.pdf` and `docs/assets/Resume_Bhargav.pdf` when updating the résumé. The second path keeps previously shared links working.
 
+## Loading the lake
+
+The initial HTML shows a WebP capture of the first frame, even without JavaScript. The canvas fades in after drawing the full scene. The vinyl in the heading turns while the scene loads unless the visitor prefers reduced motion. If a layer or animation module fails twice after the initial attempt, the still and chapter text remain usable.
+
+When the landscape changes, capture the lake canvas before any interaction at 390 CSS pixels wide (2×) and 1152 CSS pixels wide (1×). Save the frames as `lake-phone.webp` and `lake.webp` respectively. The smaller sheets for screens up to 760px wide use the same proportions and transparency as the originals. Keep `eras-preview.webp` small so the printed sleeves appear while the sharper sheet loads.
+
 ## Existing routes
 
 The pages at `/builds/`, `/writings/`, `/journey/`, `/privacy/` and `/writings/cryptocurrency-price-analysis/` keep their original URLs and styling. Existing HTML bookmarks redirect to the section routes. Project and Journey anchors remain shareable.

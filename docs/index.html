@@ -10,15 +10,14 @@
   <meta name="theme-color" content="#0a1020">
   <link rel="icon" type="image/png" sizes="64x64" href="vinyl.png">
   <link rel="icon" type="image/svg+xml" sizes="any" href="vinyl.svg">
+  <link rel="stylesheet" href="studio.css?v=14">
+  <link rel="preload" as="image" media="(max-width:535px)" href="lake-phone.webp" fetchpriority="high">
+  <link rel="preload" as="image" media="not all and (max-width:535px)" href="lake.webp" fetchpriority="high">
   <link rel="preload" href="lib/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="lib/libre-caslon-text.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="eras-preview.webp" as="image">
   <link rel="preload" href="lib/imfelldwpica.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="eras.webp" as="image">
-  <link rel="stylesheet" href="studio.css?v=13">
-  <link rel="preload" href="alpenglow.webp" as="image" fetchpriority="high">
-  <link rel="preload" href="sky-and-sail.webp" as="image" fetchpriority="high">
-  <script type="module" src="page.js?v=11"></script>
-  <script defer src="disc.js"></script>
+  <script type="module" src="page.js?v=12"></script>
+  <script defer src="disc.js?v=2"></script>
 
 </head>
 <body id="top">
@@ -129,9 +128,10 @@ email=alex@example.com</span>
   </div>
   <section id="catalog" aria-labelledby="catalog-name">
     <div class="harbour" aria-hidden="true">
-      <img hidden class="range" src="alpenglow.webp" alt="">
-      <img hidden class="weather" src="sky-and-sail.webp" alt="">
-      <noscript><img class="poster" src="alpenglow.webp" width="2172" height="724" alt=""></noscript>
+      <picture>
+        <source media="(max-width:535px)" srcset="lake-phone.webp">
+        <img class="poster" src="lake.webp" width="1152" height="768" fetchpriority="high" alt="">
+      </picture>
       <canvas width="1536" height="1024"></canvas>
     </div>
     <div class="harbour-controls" hidden>

@@ -20,6 +20,7 @@ const projects = {
 const fileForPath = path => !path || path.endsWith('/') ? path + 'index.html' : path;
 const inventory = [
   '404.html', 'Bhargav-Joshi.pdf', 'studio.css', 'page.js', 'record.js', 'backdrop.js', 'shore.js',
+  'lake.webp', 'lake-phone.webp', 'eras-preview.webp', 'eras-small.webp', 'alpenglow-small.webp', 'sky-and-sail-small.webp',
   'disc.js', 'pressing.json', 'eras.webp', 'alpenglow.webp', 'sky-and-sail.webp',
   'museum.webp', 'paperpal.webp', 'vinyl.svg', 'vinyl.png',
   ...['instrument-sans', 'libre-caslon-text', 'imfelldwpica', 'mrssaintdelafield', 'bebasneue', 'permanentmarker']
@@ -70,6 +71,66 @@ const resume = await readFile('docs/Bhargav-Joshi.pdf');
 assert.equal(resume.subarray(0,5).toString(), '%PDF-');
 assert.deepEqual(resume, await readFile('docs/assets/Resume_Bhargav.pdf'));
 
+// Hold back a single layer. A first visit should already show the whole
+// landscape, allow chapter selection, and recover without a navigation.
+async function checkSceneRecovery(browser) {
+  const page = await browser.newPage({ viewport: { width:390, height:844 }, deviceScaleFactor:3 });
+  const errors = [], requests = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('request', request => requests.push(new URL(request.url()).pathname.split('/').at(-1)));
+  await page.route(github + '?*', route => route.fulfill({
+    headers: { 'access-control-allow-origin': '*' },
+    json: { items: [], total_count:0, incomplete_results:false }
+  }));
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  try {
+    await page.route(base + 'alpenglow-small.webp*', async route => {
+      if (new URL(route.request().url()).searchParams.has('retry')) return route.continue();
+      await held;
+      return route.abort();
+    });
+    await page.goto(base, { waitUntil:'domcontentloaded' });
+    const still = page.locator('.harbour .poster');
+    await still.evaluate(img => img.decode());
+    assert.equal(await still.evaluate(img => img.currentSrc), base + 'lake-phone.webp');
+    assert(await still.isVisible());
+    const canvas = page.locator('.harbour canvas');
+    assert.equal(await canvas.evaluate(c => getComputedStyle(c).opacity), '0');
+    await page.waitForFunction(() => document.getAnimations().some(a =>
+      a.animationName === 'spin-intro' && a.playState === 'running'));
+    await page.locator('.release').first().click();
+    assert(await page.locator('.entry').first().isVisible());
+    release();
+    await page.waitForFunction(() => document.documentElement.dataset.scene === 'live');
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.harbour canvas')).opacity === '1');
+    assert(await canvas.evaluate(c => c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[3] > 0));
+    assert(await page.locator('.lunar-control').isVisible());
+    assert.equal(await page.evaluate(() => document.getAnimations().some(a =>
+      a.animationName === 'spin-intro' && a.playState === 'running')), false);
+    assert.equal(requests.filter(name => name === 'alpenglow-small.webp').length, 2);
+    for (const name of ['alpenglow','sky-and-sail','eras']) {
+      assert(requests.includes(name+'-small.webp'));
+      assert(!requests.includes(name+'.webp'));
+    }
+    assert(!requests.includes('lake.webp'));
+    // A module that never arrives must leave a usable static page.
+    await page.unroute(base + 'alpenglow-small.webp*');
+    await page.route(base + 'shore.js*', route => route.abort());
+    await page.goto(base);
+    await page.waitForFunction(() => document.documentElement.dataset.scene === 'still');
+    assert.equal(requests.filter(name => name === 'shore.js').length, 4);
+    assert(await still.evaluate(img => img.complete && img.naturalWidth > 0));
+    assert(await page.locator('#harbour-motion').isHidden());
+    await page.locator('.release').first().click();
+    assert(await page.locator('.entry').first().isVisible());
+    assert.deepEqual(errors, []);
+  } finally {
+    release();
+    await page.close();
+  }
+}
+
 async function checkCatalog(page, width) {
   assert.equal(await page.title(), 'bhargav joshi');
   assert.match(await page.locator('h1').textContent(), /this is me compiling/);
@@ -81,6 +142,7 @@ async function checkCatalog(page, width) {
     ['debut', 'corporate', 'northern-lights', 'mastermind', 'collaboration', 'midnights']);
   await page.locator('.harbour-controls:not([hidden])').waitFor({ state: 'attached' });
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.equal(await page.locator('.poster').evaluate(img=>img.currentSrc),base+(width===390?'lake-phone.webp':'lake.webp'));
   await page.locator('.pressing[data-state="success"]').waitFor({ state: 'attached' });
   assert.equal(await page.locator('#grooves a').count(), record.length);
   assert.equal(await page.locator('footer, .spotify, .sign, script[src*="now-playing"]').count(), 0);
@@ -234,6 +296,8 @@ async function checkDemos(page, reducedMotion) {
 let browser;
 try {
   browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || '/usr/bin/google-chrome' });
+  await checkSceneRecovery(browser);
+  console.log('passed mobile artwork and fallback checks');
   const page = await browser.newPage();
   const errors = [];
   const cancelledImages = new Set();
