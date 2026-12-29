@@ -1,9 +1,8 @@
-"""Refresh the static GitHub contribution graph and its date range."""
+"""Refresh the static GitHub contribution graph."""
 
 from datetime import date, timedelta
 from html.parser import HTMLParser
 from pathlib import Path
-import re
 from urllib.request import Request, urlopen
 
 OWNER = "Bhargavvvvvv"
@@ -40,13 +39,6 @@ def main():
         level = calendar.days[day]
         cells.append(f'<rect x="{i//7*15}" y="{i%7*15}" width="12" height="12" rx="2" class="level-{level}"><title>{day} · activity level {level} of 4</title></rect>')
 
-    period = f"{start:%d %b %Y} – {end:%d %b %Y}"
-    page = DOCS / "index.html"
-    updated, count = re.subn(r'(?<=<small class="calendar-period">)[^<]*(?=</small>)',
-                             period, page.read_text())
-    if count != 1:
-        raise ValueError("Expected one calendar date range")
-    page.write_text(updated)
     svg.write_text(head + "\n".join(cells) + "\n</svg>\n")
 
 

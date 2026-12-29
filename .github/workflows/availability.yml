@@ -27,10 +27,15 @@ jobs:
           for page in "${pages[@]}"; do
             curl -fsSL --max-time 15 --retry 2 "https://bhargav-joshi.is-a.dev/$page" -o "$RUNNER_TEMP/page.html"
             grep -Fq 'id="content"' "$RUNNER_TEMP/page.html"
+            if [[ -z "$page" ]]; then
+              grep -Fq '<title>Bhargav Joshi — AI engineer in Stockholm</title>' "$RUNNER_TEMP/page.html"
+              grep -Fq 'id="catalog"' "$RUNNER_TEMP/page.html"
+              continue
+            fi
             title=${page%/}
             title=${title##*/}
             title=${title//-/ }
-            grep -Fq "<title>${title:-about} · bhargav joshi</title>" "$RUNNER_TEMP/page.html"
+            grep -Fq "<title>${title} · bhargav joshi</title>" "$RUNNER_TEMP/page.html"
           done
       - name: Notify portfolio owner
         if: failure() && steps.probe.outcome == 'failure'
