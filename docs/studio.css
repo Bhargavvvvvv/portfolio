@@ -87,6 +87,9 @@ h1{font:640 min(7.32vw,5.75rem)/.975 var(--sans);letter-spacing:-.03em}
 h1 em{display:block;color:var(--saffron);font:italic .44em/1.24 var(--fell);letter-spacing:-.04em;margin-top:.37em}
 .intro div{font-size:clamp(1.1rem,1.48vw,1.3rem);font-weight:610;letter-spacing:-.032em;max-width:26em;line-height:1.52}
 .intro p+p{letter-spacing:.005em;font:italic 1.13em/1.32 var(--fell);color:var(--pale);margin-top:.8em;text-wrap:pretty}
+.intro p+p span{display:block;text-wrap:balance}
+.closing-line{margin-top:clamp(1.5rem,3.8vw,3.5rem);text-align:center;text-wrap:balance;
+ font:italic clamp(1.1rem,1.55vw,1.35rem)/1.35 var(--fell);color:var(--pale);letter-spacing:.005em}
 /* Keep the 578-unit lakeshore aligned with the water and sail hit targets. */
 #catalog{position:relative;scroll-margin-top:1.5rem;margin-top:calc(14.3vw + 4.1rem);
  --waterline:2.8rem;--sky:37.333vw;--shore:calc(var(--sky) + var(--waterline))}
