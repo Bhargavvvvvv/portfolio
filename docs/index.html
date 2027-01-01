@@ -10,14 +10,14 @@
   <meta name="theme-color" content="#0a1020">
   <link rel="icon" type="image/png" sizes="64x64" href="vinyl.png">
   <link rel="icon" type="image/svg+xml" sizes="any" href="vinyl.svg">
-  <link rel="stylesheet" href="studio.css?v=14">
+  <link rel="stylesheet" href="studio.css?v=20">
   <link rel="preload" as="image" media="(max-width:535px)" href="lake-phone.webp" fetchpriority="high">
   <link rel="preload" as="image" media="not all and (max-width:535px)" href="lake.webp" fetchpriority="high">
   <link rel="preload" href="lib/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="eras-preview.webp" as="image">
   <link rel="preload" href="lib/imfelldwpica.woff2" as="font" type="font/woff2" crossorigin>
-  <script type="module" src="page.js?v=12"></script>
-  <script defer src="disc.js?v=2"></script>
+  <script type="module" src="page.js?v=20"></script>
+  <script defer src="disc.js?v=3"></script>
 
 </head>
 <body id="top">
@@ -25,18 +25,44 @@
   <symbol id="out" viewBox="0 0 24 24"><path d="M4 20 20 4M4 4h16v16"/></symbol>
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19M13 3l9 9-9 9"/></symbol>
   <symbol id="ink-arrow" viewBox="0 0 20 20"><path d="M2.4 17.4Q8 11 17 2.8M5.2 4Q13.3 2.1 17.5 2.3L16.6 14.2"/></symbol>
+  <symbol id="skip" viewBox="0 0 24 24"><path d="M4.5 4.5 16 12 4.5 19.5Z" fill="currentColor" stroke-linejoin="round"/><path d="M19.5 4v16" stroke-width="2.5"/></symbol>
+  <symbol id="chevron" viewBox="0 0 16 10"><path d="m2 2 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
 <main id="content" class="wrap">
   <canvas class="canopy" width="1600" height="840" aria-hidden="true"></canvas>
   <div id="story">
   <header class="intro">
-    <h1 tabindex="-1"><span class="wordmark">this is me <span>compiling</span></span> <em>(bhargav’s version)</em></h1>
+    <h1 tabindex="-1" aria-label="this is me compiling (bhargav’s version)"><span class="wordmark">this is me <span>compiling<button type="button" class="little-record" aria-label="Open the hidden postcard" aria-controls="postcard" aria-expanded="false"></button></span></span> <em>(bhargav’s version)</em></h1>
     <div>
       <p>i moved from India to Stockholm for my master’s at KTH. i build AI tools for water negotiations at SIWI and for teachers in Tanzania with KTH AI Society.</p>
       <p>i can code through Taylor Swift’s entire discography. <span>i think i’ve seen this bug before, and i didn’t like the ending.</span></p>
     </div>
   </header>
+  <article id="postcard" aria-label="A postcard from Stockholm" hidden>
+    <div id="letter">
+      <p>dear younger me,</p>
+      <p>we made it to stockholm. the bugs came with us. so did the playlist.</p>
+      <p class="signature">bhargav</p>
+    </div>
+    <div class="address">
+      <div class="postage" aria-hidden="true">
+        <span class="stamp">SVERIGE</span>
+        <svg class="postmark" viewBox="0 0 170 76">
+          <path id="post-arc" d="M12 38a26 26 0 0 1 52 0"/>
+          <path id="post-base" d="M6 38a32 32 0 0 0 64 0"/>
+          <circle cx="38" cy="38" r="36"/><circle cx="38" cy="38" r="22"/>
+          <text><textPath href="#post-arc" startOffset="50%">STOCKHOLM</textPath></text>
+          <text><textPath href="#post-base" startOffset="50%">SWEDEN</textPath></text>
+          <text x="38" y="43">BJ · 13</text>
+          <path d="M72 23q11 -6 22 0t22 0 22 0 22 0M73 33q11 -6 22 0t22 0 22 0 22 0M73 43q11 -6 22 0t22 0 22 0 22 0M72 53q11 -6 22 0t22 0 22 0 22 0"/>
+        </svg>
+      </div>
+      <p>bhargav joshi</p>
+      <p>mumbai, india</p>
+    </div>
+    <button class="turn-back" type="button" aria-describedby="letter"><svg aria-hidden="true"><use href="#arrow"/></svg> turn back</button>
+  </article>
   <section class="liner" aria-labelledby="era-title" hidden>
     <div class="sleeve-title">
       <p class="era-type"></p>
@@ -46,7 +72,13 @@
         <p>each groove is a merged pull request. explore the record or pick a fix from the list.</p>
         <a class="github" href="https://github.com/Bhargavvvvvv" target="_blank" rel="noopener">View GitHub profile <svg><use href="#out"/></svg></a>
       </div>
-      <div class="choices" hidden role="group" aria-label="Choose a project"><button aria-pressed="true" aria-controls="app-0"><span>01</span>Syncognito<svg><use href="#arrow"/></svg></button><button aria-pressed="false" aria-controls="app-1"><span>02</span>Support Pack<svg><use href="#arrow"/></svg></button><button aria-pressed="false" aria-controls="app-2"><span>03</span>Pre-AI<svg><use href="#arrow"/></svg></button><button aria-pressed="false" aria-controls="app-3"><span>04</span>Dopamigo<svg><use href="#arrow"/></svg></button><button aria-pressed="false" aria-controls="app-4"><span>05</span>PaperPal<svg><use href="#arrow"/></svg></button></div>
+      <div class="choices" id="tracklist" hidden role="group" aria-label="Project tracklist">
+        <button aria-pressed="true" aria-controls="app-0"><span>01</span>Syncognito<span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span><em>audio sync</em></button>
+        <button aria-pressed="false" aria-controls="app-1"><span>02</span>Support Pack<em>debugging</em></button>
+        <button aria-pressed="false" aria-controls="app-2"><span>03</span>Pre-AI<em>web museum</em></button>
+        <button aria-pressed="false" aria-controls="app-3"><span>04</span>Dopamigo<em>study planner</em></button>
+        <button aria-pressed="false" aria-controls="app-4"><span>05</span>PaperPal<em>PDF search</em></button>
+      </div>
     </div>
     <div class="details">
         <div class="entry notes" hidden>
@@ -78,7 +110,15 @@
       <div class="skeleton" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
   </div>
         <div id="projects" class="entry projects" hidden>
-        <div class="apps" aria-live="polite"><article id="app-0">
+        <div class="transport">
+          <button type="button" class="track-toggle" aria-expanded="false" aria-controls="tracklist">tracklist <svg aria-hidden="true"><use href="#chevron"/></svg></button>
+          <span class="track-heading">project tracklist</span>
+          <span class="track-position" aria-hidden="true">01 / 05</span>
+          <span class="track-status" role="status"></span>
+          <button type="button" class="prev-track" aria-label="Previous project"><svg aria-hidden="true"><use href="#skip"/></svg></button>
+          <button type="button" class="next-track" aria-label="Next project"><svg aria-hidden="true"><use href="#skip"/></svg></button>
+        </div>
+        <div class="apps"><article id="app-0">
       <h3><a href="https://trysyncognito.pages.dev/" rel="noopener" target="_blank">Syncognito <svg><use href="#out"/></svg></a></h3>
       <p>i sync cameras and mics by matching their audio. on eight clips, i cut matching time from 3,189 ms to 35 ms, excluding decoding.</p>
       <div class="sample audio">
@@ -89,7 +129,7 @@
         </div>
         <div class="run"><output>3 sample tracks</output><button type="button" disabled>Sync tracks</button></div>
       </div>
-    </article><article id="app-1" hidden>
+    </article><article id="app-1" inert>
       <h3><a href="https://github.com/Bhargavvvvvv/support-pack" rel="noopener" target="_blank">Support Pack <svg><use href="#out"/></svg></a></h3>
       <p>i built a Python tool that connects network requests to console errors, redacts sensitive data locally and turns the evidence into a support ticket.</p>
       <div class="sample logs">
@@ -101,12 +141,12 @@ email=alex@example.com</span>
         <div class="run"><output>2 sample files</output><button type="button" disabled>Build ticket</button></div>
       </div>
     </article>
-    <article id="app-2" hidden>
+    <article id="app-2" inert>
       <h3><a href="https://humansdidthis.pages.dev/" target="_blank" rel="noopener">Pre-AI <svg><use href="#out"/></svg></a></h3>
       <p>i made a museum of the internet before ChatGPT. we were perfectly capable of being weird on our own.</p>
       <a href="https://humansdidthis.pages.dev/" target="_blank" rel="noopener"><img width="1110" height="642" src="museum.webp" loading="lazy" alt="Pre-AI museum homepage"></a>
     </article>
-    <article id="app-3" hidden>
+    <article id="app-3" inert>
       <h3><a href="https://github.com/Bhargavvvvvv/Dopamigo" target="_blank" rel="noopener">Dopamigo <svg><use href="#out"/></svg></a></h3>
       <p>i built Dopamigo to break assignments into steps and bring back my notes when i pick up where i left off.</p>
       <div class="sample steps"><strong>Finish the retrieval benchmark</strong>
@@ -116,7 +156,7 @@ email=alex@example.com</span>
         <output></output>
       </div>
     </article>
-    <article id="app-4" hidden>
+    <article id="app-4" inert>
       <h3><a href="https://github.com/Bhargavvvvvv/PaperPal" target="_blank" rel="noopener">PaperPal <svg><use href="#out"/></svg></a></h3>
       <p>i wanted to check an AI answer against the exact lines in my PDF. PaperPal uses FAISS for retrieval and runs Llama 3.1 locally through Ollama.</p>
       <img width="1040" height="624" src="paperpal.webp" loading="lazy" alt="PaperPal displaying a benchmark answer with its source">
@@ -145,13 +185,15 @@ email=alex@example.com</span>
     <div class="flight" aria-hidden="true"></div>
     <div class="catalog-bar">
       <div class="catalog-heading">
-        <h2 id="catalog-name">catalog</h2>
+        <h2 id="catalog-name"><span>catalog</span><button type="button" class="index-toggle" aria-label="Catalog, all six eras" aria-controls="era-index" aria-expanded="false">catalog <svg aria-hidden="true"><use href="#chevron"/></svg></button></h2>
         <p class="catalog-hint">
           <svg viewBox="0 0 74 52" aria-hidden="true">
             <path d="M70 6C42 5 19 14 9 45M6 29Q7 39 8 47Q16 40 25 36"/>
           </svg>
-          <span><span class="click">click</span><span class="tap">tap</span> a record to explore</span>
+          <span><span class="click">click</span><span class="tap">tap</span> <span class="desktop-hint">a record </span>or drag to the sky</span>
         </p>
+        <span class="swipe-hint" aria-hidden="true">swipe <svg viewBox="0 0 32 12"><path d="M1 6h30M6 1 1 6l5 5M26 1l5 5-5 5"/></svg></span>
+        <button class="jump-projects" type="button" aria-controls="story">projects <svg aria-hidden="true"><use href="#arrow"/></svg></button>
         <button class="home" type="button" aria-controls="story" hidden><svg aria-hidden="true"><use href="#arrow"/></svg> about me</button>
       </div>
       <nav class="lake-links" aria-label="Work and contact">
@@ -161,8 +203,14 @@ email=alex@example.com</span>
         <button id="harbour-motion" type="button" hidden>
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9q2.5 3 5 0t5 0 5 0 5 0M2 15q2.5 3 5 0t5 0 5 0 5 0"/></svg>
         </button>
+        <button id="sound-switch" type="button" aria-pressed="false" aria-label="Enable sound" title="Enable sound">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="speaker-off" d="m16 10 5 5m0-5-5 5"/><path class="speaker-on" d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg>
+          <span class="caption-sound">sound</span>
+        </button>
       </nav>
     </div>
+    <div class="shelf">
+    <nav id="era-index" aria-label="All six eras" hidden></nav>
     <div class="bin">
       <button class="release mumbai" data-era="debut" aria-controls="story" aria-pressed="false">
         <span class="pack" aria-hidden="true">
@@ -208,8 +256,10 @@ email=alex@example.com</span>
       </button>
 
     </div>
+    </div>
   </section>
   <p class="closing-line">say you’ll remember me, standing in your stack trace.</p>
+  <span class="track-status" id="discovery" role="status"></span>
 </main>
 
 </body>
