@@ -1,3 +1,4 @@
+import {soundFX} from './sound.js';
 let moon, sheet;
 
 const orbit=document.querySelector('.lunar-orbit');
@@ -18,17 +19,21 @@ function press(button) {
   const label=getComputedStyle(button);
   const x=parseFloat(label.getPropertyValue('--x'))/100;
   const y=parseFloat(label.getPropertyValue('--y'))/100;
-  const rim=getComputedStyle(document.documentElement).getPropertyValue('--light').trim();
+  const gold=button.classList.contains('gold');
+  const rim=gold?'#fff1c1':getComputedStyle(document.documentElement).getPropertyValue('--light').trim();
   const circle=(r,color)=>{
     g.beginPath();g.arc(0,0,r,0,tau);
     g.fillStyle=color;g.fill();
   };
   g.translate(380,380);
-  circle(379,rim);circle(374,'#0a090c');circle(361,'#232129');
+  circle(379,rim);
+  circle(374,gold?'#87511e':'#0a090c');
+  circle(361,gold?'#e4ab46':'#232129');
   for(let r=360;r>135;r-=3){
     g.beginPath();g.arc(0,0,r,0,tau);
     g.lineWidth=1.6;
-    g.strokeStyle=r%36===0?'#aaa8':'#07060ad9';g.stroke();
+    g.strokeStyle=gold?(r%36===0?'#ffeb9c':'#7540148c'):(r%36===0?'#aaa8':'#07060ad9');
+    g.stroke();
   }
   if(button.dataset.era==='collaboration'&&grooves.hasAttribute('data-pressed')){
     g.drawImage(grooves,-384,-384,768,768);
@@ -39,6 +44,24 @@ function press(button) {
       g.save();g.clip();g.drawImage(sheet,2*x*w,y*h,w,h,-124,-124,248,248);g.restore();
     }
     circle(19,'#fff5');circle(12,'#080808');
+  }
+  if(gold){
+    // Leave the original label and the etched contributions readable.
+    g.save();
+    g.beginPath();g.arc(0,0,373,0,tau);g.arc(0,0,135,0,tau,true);g.clip();
+    if(button.dataset.era==='collaboration'){
+      g.globalCompositeOperation='screen';
+      g.fillStyle='#be7916';g.fillRect(-380,-380,760,760);
+    }
+    if(g.createConicGradient){
+      g.globalCompositeOperation='source-over';
+      const foil=g.createConicGradient(.35,0,0);
+      for(const [i,tone] of ['#72351191','#ffc43865','#fff8cbae','#ffe68353','#a35a2238','#ffeaa37a','#642a1872','#feda723d','#72351191'].entries()){
+        foil.addColorStop(i/8,tone);
+      }
+      g.fillStyle=foil;g.fillRect(-380,-380,760,760);
+    }
+    g.restore();
   }
   if(g.createConicGradient){
     const sheen=g.createConicGradient(.25,0,0);
@@ -54,7 +77,7 @@ function press(button) {
   return disc;
 }
 
-let active=null, requested=null, running=false, labelPending=false;
+let active=null, labelPending=false;
 function refreshLabel(){
   if(!active || moon.flying)return;
   moon.disc=press(active);
@@ -64,15 +87,25 @@ grooves.addEventListener('etched',()=>{
   if(active?.dataset.era==='collaboration')refreshLabel();
 });
 // A visitor can choose an era before the scenery has loaded.
-export function connect(sceneMoon,art,initial){
+export function connect(sceneMoon,art,initial,choose){
   moon=sceneMoon;
   sheet=art;
   sheet.addEventListener('load',()=>{
     if(moon.flying)labelPending=true;
     else refreshLabel();
   });
+  moon.backspin=()=>{
+    if(!active||moon.flying)return;
+    const gold=active.classList.toggle('gold');
+    soundFX(gold?'gold':'track');
+    const before=moon.disc;
+    refreshLabel();
+    moon.reveal=reduce.matches?null:{before,age:0};
+    document.querySelector('#discovery').textContent=gold?'You found the gold pressing.':'Back to black vinyl.';
+  };
+  bindDrag(choose);
   if(!initial)return;
-  active=requested=initial;
+  active=initial;
   moon.relight(initial.dataset.era)(1);
   moon.opacity=1;
   initial.classList.add('selected');
@@ -101,6 +134,10 @@ function shelfPose(pack,cx,cy,amount){
 function move(el,x,y,d,rotation,pose,bank=0){
   el.style.transform=pose+'translate3d('+x+'px,'+y+'px,0) perspective(840px) rotateY('+bank+'rad) rotate('+rotation+'rad) scale('+d/200+') translate(-50%,-50%)';
 }
+// Both directions follow the original sleeve animation. At 95% of the
+// forward path the record exactly covers the sun. The rest seats it behind
+// the clouds, so this same point marks departure on the reverse path.
+const contact=.95, takeTime=2450, returnTime=1550;
 function traveler(button,disc,angle) {
   // Keep the user-triggered path in both modes. Reduced motion removes
   // the extra tilt, spin and swell.
@@ -108,6 +145,7 @@ function traveler(button,disc,angle) {
   const base=flight.getBoundingClientRect();
   const pack=button.querySelector('.pack');
   const slot=button.getBoundingClientRect();
+  const shelf=button.closest('.bin'), scroll=shelf.scrollLeft;
   const size=parseFloat(getComputedStyle(pack).height);
   // Start at the exposed edge even if the click interrupts the hint or hover.
   const transform=getComputedStyle(pack.querySelector('.vinyl')).transform;
@@ -119,7 +157,11 @@ function traveler(button,disc,angle) {
   const sleeve=document.createElement('div');
   sleeve.className=button.classList[1];
   sleeve.append(button.querySelector('.jacket').cloneNode(true));
+  // Sleeves open to the right. Keep the left pressing above its neighbor
+  // so it can only slip behind its own jacket when both sleeves are raised.
+  const depth=[...button.parentElement.children].reverse().indexOf(button);
   for (const layer of [disc,sleeve]){
+    layer.style.zIndex=depth;
     layer.style.width=layer.style.height='200px';
     flight.append(layer);
   }
@@ -138,20 +180,21 @@ function traveler(button,disc,angle) {
   const crest=calm?(exitY+destination.y)/2:
     Math.min(destination.y,exitY)-Math.min(size*.48,Math.abs(exitX-destination.x)*.13+size*.12);
   const cleared=.39, fly=.46;
-  return t=>{
+  const draw=t=>{
     // Track the moon's own drift through the final handoff to the canvas.
     const end=t<fly?destination:point(orbit,flight.getBoundingClientRect());
+    const dx=scroll-shelf.scrollLeft;
     const raise=ease(clamp(t/.21))*(1-ease(clamp((t-.46)/.28)));
     const opening=ease(clamp((t-.09)/(cleared-.09)));
     const degree=tilt*raise;
-    const sx=x+shift*raise, sy=y-lift*raise;
-    const pose=shelfPose(pack,cx,y,1-raise);
+    const sx=x+dx+shift*raise, sy=y-lift*raise;
+    const pose=shelfPose(pack,cx+dx,y,1-raise);
     move(sleeve,sx,sy,size,degree,pose);
 
     // The full label clears the paper before the record traces its arc.
     const slide=mix(housed,clear,opening);
-    const u=ease(clamp((t-fly)/(.95-fly)));
-    const px=t<fly?sx+Math.cos(degree)*slide:mix(exitX,end.x,u);
+    const u=ease(clamp((t-fly)/(contact-fly)));
+    const px=t<fly?sx+Math.cos(degree)*slide:mix(exitX+dx,end.x,u);
     const py=t<fly?sy+Math.sin(degree)*slide:
       mix(mix(exitY,crest,u),mix(crest,end.y,u),u);
     const diameter=mix(size*.97,end.d,u)+(calm?0:Math.sin(u*Math.PI)*size*.15);
@@ -159,16 +202,22 @@ function traveler(button,disc,angle) {
     const bank=calm?0:Math.sin(u*Math.PI)*.44;
     move(disc,px,py,diameter,turn,t<fly?pose:'',bank);
 
-    // Pass the same texture to the sky behind the clouds. Keep the front
-    // copy opaque until the new disc is in place so the moon never flashes.
+    seat(disc,t,turn);
+  };
+  return {disc,draw,sleeve};
+}
+
+// Only a record over the sun can supply the sky texture. The other vinyl
+// is an independent foreground layer, with its own jacket and spin.
+function seat(disc,t,turn){
+  if(t>.83){
     moon.disc=disc;
     moon.rotation=turn;
     moon.opacity=ease(clamp((t-.83)/.095));
-    disc.style.opacity=1-ease(clamp((t-.925)/.075));
-  };
+  }
+  disc.style.opacity=1-ease(clamp((t-.925)/.075));
 }
 
-const takeTime=2450, returnTime=1550;
 function revealSleeve(button){
   const box=button.getBoundingClientRect();
   if(box.left<0 || box.right>innerWidth){
@@ -176,74 +225,182 @@ function revealSleeve(button){
   }
 }
 
-// Only one trip may own the flying canvas. Further clicks change the
-// destination, including while an old record is on the way back.
-async function trip(button,returning){
-  revealSleeve(button);
-  const target=returning?null:button;
-  const changingScene=!returning || !requested;
-  const era=target?.dataset.era;
-  const light=changingScene?moon.relight(era):null;
-  const disc=returning?moon.disc:press(button);
-  const duration=returning?returnTime:takeTime;
-  const draw=traveler(button,disc,returning?moon.rotation:0);
-  let t=0, last=performance.now(), reversing=false;
-  while(true){
-    const now=performance.now();
-    const dt=Math.min(65,now-last);
-    t=clamp(t+(reversing?-dt/returnTime:dt/duration));
-    last=now;
-    draw(returning?1-t:t);
-    light?.(ease(t));
-    if(t===1 || (reversing && t===0))break;
-    // A changed mind during extraction can still put the record straight
-    // back, without changing the displayed story or spawning another copy.
-    if(!returning && requested!==button && t<.24)reversing=true;
-    await new Promise(requestAnimationFrame);
-  }
-  const landed=!returning && !reversing;
-  flight.replaceChildren();
+// A sleeve owns its two layers until its own trip ends. Retargeting can
+// reverse either one in place without removing the other record.
+const paths=new Map();
+function release(button,path,selected){
+  path.disc.remove();
+  path.sleeve?.remove();
   button.classList.remove('lifting');
-  button.classList.toggle('selected',landed);
-  active=landed?button:null;
-  moon.disc=landed?disc:null;
-  moon.opacity=landed?1:0;
-  moon.rotation=0;
+  button.classList.toggle('selected',selected);
+  paths.delete(button);
 }
 
-export async function changeRecord(button,onSettled){
-  requested=button;
-  if(running)return;
-  running=true;
+export function changeRecord(button,onSettled,onError){
+  if(drag)dropGesture(false);
+  moon.stopScratch();
   orbit.hidden=false;
   orbit.inert=true;
-  moon.flying=true;
-  moon.redraw();
-  while(active!==requested || (!active && document.documentElement.dataset.era)){
-    if(active)await trip(active,true);
-    else if(requested)await trip(requested,false);
-    else {
-      // Escape during a swap can leave the record already shelved. Finish
-      // fading the last scene back to the intro without a second trip.
-      const restore=moon.relight(null);
-      const start=performance.now();
-      let t=0;
-      do{
-        t=clamp((performance.now()-start)/640);
-        restore(ease(t));
-        if(t<1)await new Promise(requestAnimationFrame);
-      }while(t<1);
+  if(button||active)revealSleeve(button||active);
+  const position=el=>{const b=el.getBoundingClientRect();return ((b.left+b.width/2)/innerWidth-.5)*1.25};
+  soundFX('release',button&&!placed?position(button):null);
+  if(active)soundFX('return',position(active));
+  let seated=false;
+
+  if(active){
+    const path=traveler(active,moon.disc,moon.rotation);
+    paths.set(active,{...path,t:1});
+    active=null;
+  }
+  // The new pressing picks up its own era's rim color.
+  const light=moon.relight(button?.dataset.era);
+  if(button&&!paths.has(button)){
+    const path=placed?fromHand(placed):traveler(button,press(button),0);
+    paths.set(button,{...path,t:0});
+    placed=null;
+  }
+
+  const incoming=paths.get(button);
+  const duration=incoming?.duration||takeTime;
+  let leave=0,returning=0;
+  for(const path of paths.values()){
+    path.start=path.t;
+    if(path===incoming)continue;
+    leave=Math.max(leave,(path.start-contact)*returnTime);
+    returning=Math.max(returning,path.start*returnTime);
+  }
+  // Use the two real contact times rather than a separate fade timer.
+  const land=incoming?((incoming.contact??contact)-incoming.start)*duration:returning;
+  const start=performance.now();
+  function advance(now){
+    const elapsed=Math.max(0,now-start);
+    const progress=land>leave?clamp((elapsed-leave)/(land-leave)):1;
+    if(incoming&&!seated&&elapsed>=land){seated=true;soundFX('seat')}
+    light(ease(progress));
+    moon.opacity=0;
+    for(const [key,path] of paths){
+      if(path===incoming)continue;
+      path.t=clamp(path.start-elapsed/returnTime);
+      path.draw(path.t);
+      if(path.t===0)release(key,path,false);
     }
-    if(!active && requested){
-      // A brief beat with the old sleeve closed before the next one lifts.
-      await new Promise(resolve=>setTimeout(resolve,90));
+    if(incoming){
+      incoming.t=clamp(incoming.start+elapsed/duration);
+      incoming.draw(incoming.t);
+    }
+    if(elapsed<returning || (incoming && incoming.t<1))return;
+    if(incoming)release(button,incoming,true);
+    active=button;
+    moon.disc=incoming?.disc||null;
+    moon.opacity=active?1:0;
+    if(!active)moon.rotation=0;
+    orbit.hidden=!active;
+    orbit.inert=moon.flying=false;
+    moon.advance=moon.cancelFlight=null;
+    if(active?.dataset.era==='collaboration'||labelPending)refreshLabel();
+    labelPending=false;
+    onSettled(active);
+  }
+  moon.flying=true;
+  moon.advance=advance;
+  moon.cancelFlight=()=>{
+    moon.advance=moon.cancelFlight=null;
+    moon.flying=false;
+    paths.clear();
+    onError();
+  };
+  advance(start);
+  moon.redraw();
+}
+
+// Dragging has already pulled the vinyl out of its sleeve.
+let drag=null, placed=null;
+function fromHand({disc,pose}){
+  const draw=t=>{
+    const goal=point(orbit,flight.getBoundingClientRect());
+    const u=ease(clamp(t/.83));
+    const turn=pose.turn*(1-u);
+    move(disc,mix(pose.x,goal.x,u),mix(pose.y,goal.y,u),mix(pose.d,goal.d,u),turn,'');
+    seat(disc,t,turn);
+  };
+  return {disc,draw,duration:720,contact:.83};
+}
+
+// During direct manipulation the real disc stays under the visitor's finger.
+// Horizontal drags on the phone still belong to the scrollable shelf.
+let suppress=null;
+function dropGesture(accepted){
+  const gesture=drag;
+  if(!gesture)return;
+  drag=null;
+  const {button,disc,choose}=gesture;
+  if(!disc)return;
+  suppress=button;
+  setTimeout(()=>{if(suppress===button)suppress=null},340);
+  button.classList.remove('carrying');
+  flight.closest('#catalog').classList.remove('aiming','on-target');
+  orbit.hidden=!active;orbit.inert=false;
+  if(accepted){
+    button.classList.add('selected');
+    placed=gesture;
+    choose(button);
+    return;
+  }
+  const end=point(button.querySelector('.vinyl'),flight.getBoundingClientRect());
+  const from=disc.style.transform;
+  move(disc,end.x,end.y,end.d,0,'');
+  const back=disc.animate([{transform:from},{transform:disc.style.transform,opacity:0}],{
+    duration:reduce.matches?0:300,easing:'cubic-bezier(.13,.74,.3,1)'});
+  back.onfinish=()=>disc.remove();
+}
+function bindDrag(choose){
+  const scene=flight.closest('#catalog');
+  for(const button of document.querySelectorAll('.release')){
+    button.addEventListener('click',event=>{
+      if(event.detail&&suppress===button){
+        event.stopImmediatePropagation();
+        event.preventDefault();
+        suppress=null;
+      }
+    },true);
+    button.addEventListener('pointerdown',event=>{
+      if(moon.flying||button===active||!event.isPrimary||event.button!==0||!event.target.closest('.pack'))return;
+      button.setPointerCapture(event.pointerId);
+      drag={x:event.clientX,y:event.clientY,id:event.pointerId,button,choose};
+    });
+    button.addEventListener('pointermove',event=>{
+      if(!drag||drag.id!==event.pointerId||drag.button!==button)return;
+      const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+      if(!drag.disc){
+        if(Math.hypot(dx,dy)<8)return;
+        if(event.pointerType==='touch'&&Math.abs(dx)>Math.abs(dy))return;
+        drag.disc=press(button);
+        drag.disc.style.width=drag.disc.style.height='200px';
+        flight.append(drag.disc);
+        orbit.hidden=false;orbit.inert=true;
+        button.classList.add('carrying');scene.classList.add('aiming');
+      }
+      const base=flight.getBoundingClientRect();
+      const dest=point(orbit,base);
+      const x=event.clientX-base.left,y=event.clientY-base.top;
+      const near=Math.hypot(dest.x-x,dest.y-y)/dest.d;
+      const accepted=y<=dest.y+dest.d*.68&&event.clientY>=0&&event.clientX>=0&&event.clientX<innerWidth;
+      const d=mix(button.querySelector('.pack').offsetHeight*.94,dest.d,clamp(1.35-near));
+      const turn=reduce.matches?0:clamp(dx/innerWidth+.5)*1.3-.65;
+      drag.ready=accepted;
+      scene.classList.toggle('on-target',accepted);
+      drag.pose={x,y,d,turn};
+      move(drag.disc,x,y,d,turn,'');
+    });
+    button.addEventListener('pointerup',e=>{
+      if(drag?.id===e.pointerId)dropGesture(drag.ready);
+    });
+    for(const type of ['lostpointercapture','pointercancel']){
+      button.addEventListener(type,e=>{if(drag?.id===e.pointerId)dropGesture(false)});
     }
   }
-  orbit.hidden=!active;
-  orbit.inert=false;
-  running=moon.flying=false;
-  if(active?.dataset.era==='collaboration'||labelPending)refreshLabel();
-  labelPending=false;
-  moon.redraw(true);
-  onSettled(active);
+  window.addEventListener('blur',()=>dropGesture(false));
+  document.addEventListener('keydown',e=>{
+    if(drag&&e.key==='Escape'){e.stopPropagation();dropGesture(false)}
+  },true);
 }

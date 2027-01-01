@@ -1,3 +1,4 @@
+import {soundFX} from './sound.js';
 const root=document.documentElement;
 const inks=['--base','--shadow','--mid','--saffron','--light'];
 function paletteFor(era){
@@ -200,9 +201,88 @@ export function startScene(createShore,range,weather){
     const keyboard=tap&&!event.detail;
     const x=keyboard?768:(event.clientX-box.left)*unit;
     const y=keyboard?619:Math.max(581,(event.clientY-box.top)*unit);
+    if(tap){soundFX('ripple',x/width*2-1);tapLake(x)}
     if(rings.length>=24)rings.shift();
     rings.push({x,y,age:0,tap});
     if(!frame)sync();
+  }
+  // Thirteen lanterns, with a clear channel through the middle for the sun.
+  // Cache the little paper shade only if someone finds the lake gesture.
+  const lanterns=[
+    [65,23,284],[172,37,206],[265,14,345],[316,19,313],[424,29,235],[527,13,340],[580,23,296],
+    [964,16,254],[1021,27,321],[1112,14,373],[1192,36,224],[1348,18,332],[1442,25,275]
+  ];
+  const lanternMessage='Thirteen paper lanterns light up the lake.';
+  let taps=[], festival=null, shade;
+  function paperLantern(){
+    const paper=document.createElement('canvas');
+    paper.width=paper.height=192;
+    const c=paper.getContext('2d');
+    c.translate(96,96);
+    const halo=c.createRadialGradient(0,8,7,0,5,94);
+    halo.addColorStop(0,'#ffd57fbb');halo.addColorStop(.28,'#ff994861');
+    halo.addColorStop(.67,'#ff6e3421');halo.addColorStop(1,'#ff581800');
+    c.fillStyle=halo;c.fillRect(-96,-96,192,192);
+    const silk=c.createRadialGradient(-3,19,4,0,11,45);
+    silk.addColorStop(0,'#fffed4');silk.addColorStop(.42,'#ffce61');
+    silk.addColorStop(.8,'#f36a30');silk.addColorStop(1,'#9b3422');
+    const skin=new Path2D('M-16 22Q-27 -12 -20 -25Q-1 -33 20 -25Q27 -10 16 22Q1 28 -16 22Z');
+    c.fillStyle=silk;c.fill(skin);c.strokeStyle='#ffcb6b';c.stroke(skin);
+    c.strokeStyle='#98391877';
+    c.stroke(new Path2D('M-10 -27Q-14 -6 -8 23M10 -27Q14 -6 8 23M-21 -20Q0 -26 21 -20'));
+    c.beginPath();c.ellipse(0,22,16,3.8,0,0,tau);
+    c.fillStyle='#be4c1c';c.fill();c.strokeStyle='#ffd476';c.stroke();
+    c.beginPath();c.ellipse(0,22,6,2.4,0,0,tau);c.fillStyle='#fff7bb';c.fill();
+    return paper;
+  }
+  function tapLake(x){
+    if(festival)return;
+    const now=performance.now();
+    taps=taps.filter(at=>now-at<2500);
+    taps.push(now);
+    if(taps.length<3)return;
+    taps=[];
+    soundFX('lanterns');
+    shade??=paperLantern();
+    festival={age:0,x:clamp(x/width)*width,still:reduce.matches||!playing};
+    document.querySelector('#discovery').textContent=lanternMessage;
+  }
+  function lightLanterns(dt){
+    if(!festival)return;
+    if(playing||festival.still)festival.age+=dt;
+    if(festival.age>8.5){
+      festival=null;
+      const message=document.querySelector('#discovery');
+      if(message.textContent===lanternMessage)message.textContent='';
+      return;
+    }
+    const still=festival.still||reduce.matches;
+    g.save();
+    for(const [bank,size,rise] of lanterns){
+      const delay=still?0:Math.abs(bank-festival.x)*.0011+size*.018;
+      const t=festival.age-delay;
+      if(t<0)continue;
+      const u=still?.62:clamp(t/6.25);
+      const alpha=clamp(t/.5)*clamp((6.25-t)/1.28);
+      if(!alpha)continue;
+      const drift=still?0:sin(t*1.1+bank);
+      const x=bank+u*(8+13*drift);
+      const y=568-rise*(u*.64+.36*ease(u));
+      const d=size*(1+.64*close)*(1.08-.32*u);
+      const strength=alpha*(still?1:.95+.05*sin(t*8+bank));
+      // The broken reflection gets shorter as the lantern leaves the water.
+      g.fillStyle='#ffb846';
+      for(let j=0;j<13;j++){
+        g.globalAlpha=strength*(1-j/13)*(1-u)*.74;
+        const wave=sin(j*3.94+drift+bank);
+        g.fillRect(x-d*.25+wave*5,581+3*j+u*30,d*(.63+.29*wave),1.6);
+      }
+      g.save();g.globalAlpha=strength;
+      g.translate(x,y);g.rotate(drift*.11+.08*sin(bank));
+      g.drawImage(shade,-2*d,-2*d,4*d,4*d);
+      g.restore();
+    }
+    g.restore();
   }
   function ripples(dt){
     g.save();
@@ -233,6 +313,57 @@ export function startScene(createShore,range,weather){
 
   // The lake and the record have independent pause controls.
   let playing=true, frame=0, last=0, elapsed=0;
+  let finger=null, coast=0, suppressClick=false;
+  const direction=event=>{
+    const box=orbit.getBoundingClientRect();
+    return Math.atan2(event.clientY-box.top-box.height*.5,event.clientX-box.left-box.width*.5);
+  };
+  moon.stopScratch=()=>{
+    finger=null;coast=0;moon.reveal=null;
+    spin.classList.remove('scrubbing');
+  };
+  spin.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0||moon.flying)return;
+    spin.setPointerCapture(e.pointerId);
+    suppressClick=false;
+    coast=0;
+    finger={id:e.pointerId,angle:direction(e),at:e.timeStamp,moved:0,backward:0,flipped:false};
+  });
+  spin.addEventListener('pointermove',e=>{
+    if(finger?.id!==e.pointerId)return;
+    const pos=direction(e),delta=Math.atan2(sin(pos-finger.angle),cos(pos-finger.angle));
+    const dt=Math.max(6,e.timeStamp-finger.at);
+    finger.moved+=Math.abs(delta);
+    if(finger.moved>.045){
+      spin.classList.add('scrubbing');
+      if(!finger.heard&&finger.moved>.33){soundFX('scratch');finger.heard=true}
+      moon.rotation+=delta;
+      // Count a deliberate backwards arc, ignoring a jump across the spindle.
+      if(Math.abs(delta)<PI*.66)finger.backward=Math.max(0,finger.backward-delta);
+      if(!finger.flipped&&finger.backward>=PI-.04){
+        finger.flipped=true;
+        moon.backspin?.();
+      }
+      coast=coast*.55+.45*Math.max(-12,Math.min(12,delta*1000/dt));
+      suppressClick=true;
+      moon.redraw();
+    }
+    finger.angle=pos;finger.at=e.timeStamp;
+  });
+  for(const type of ['pointerup','pointercancel','lostpointercapture']){
+    spin.addEventListener(type,e=>{
+      if(finger?.id!==e.pointerId)return;
+      if(reduce.matches||e.timeStamp-finger.at>70||type==='pointercancel')coast=0;
+      finger=null;spin.classList.remove('scrubbing');
+      moon.redraw();
+    });
+  }
+  spin.setAttribute('aria-keyshortcuts','ArrowLeft');
+  spin.addEventListener('keydown',e=>{
+    if(e.key!=='ArrowLeft'||e.altKey||e.ctrlKey||e.metaKey)return;
+    e.preventDefault();
+    if(!e.repeat)moon.backspin?.();
+  });
   // Paint thin, drifting slices of mirrored type under the three real links.
   // Cache the lettering, so only the water has to be redrawn each frame.
   const echoes=[];
@@ -287,26 +418,36 @@ export function startScene(createShore,range,weather){
     shore=null;
     toggle.hidden=controls.hidden=true;
     root.dataset.scene='still';
+    moon.cancelFlight?.();
   }
   function paint(now){
     try{drawFrame(now)}catch{fallback()}
   }
   function drawFrame(now){
-    if(!last||now-last>=1000/30-1){
+    if(moon.flying||!last||now-last>=1000/30-1){
       const dt=last?Math.min(now-last,100)/1000:0;
       const step=playing?dt*(reduce.matches?.5:1):0;
       elapsed+=step;
       last=now;
       depth(step);
       positionMoon(elapsed);
+      // Paint both pressings and the landscape from the same frame.
+      moon.advance?.(now);
       g.clearRect(0,0,width,height);
       // The sleeve owns the angle until it hands the record to the sky.
-      if(moon.disc && moon.spin && !moon.flying){
-        moon.rotation=(moon.rotation+dt*tau/revolutionSeconds)%tau;
+      if(moon.disc && !finger && !moon.flying){
+        const auto=moon.spin?tau/revolutionSeconds:0;
+        moon.rotation=(moon.rotation+dt*(auto+coast))%tau;
+        coast*=Math.exp(-dt*5.4);
+        if(Math.abs(coast)<.03)coast=0;
+      }
+      if(moon.reveal){
+        moon.reveal.age+=dt/.65;
+        if(moon.reveal.age>=1||reduce.matches)moon.reveal=null;
       }
       shore.render(elapsed,pan,close);
       gulls(elapsed);
-      ripples(dt);boat(elapsed,step);
+      ripples(dt);lightLanterns(dt);boat(elapsed,step);
       reflect(elapsed);
       shore.foreground(elapsed,pan,close);
       // Reveal a fully drawn frame, never a cleared canvas.
@@ -315,8 +456,8 @@ export function startScene(createShore,range,weather){
         toggle.hidden=controls.hidden=false;
       }
     }
-    frame=playing||rings.length||moon.flying||
-      (moon.disc && moon.spin)?requestAnimationFrame(paint):0;
+    frame=playing||festival?.still||rings.length||moon.flying||moon.reveal||
+      (moon.disc && (moon.spin||coast))?requestAnimationFrame(paint):0;
   }
   function sync(){
     cancelAnimationFrame(frame);frame=0;last=0;
@@ -353,9 +494,14 @@ export function startScene(createShore,range,weather){
     spin.classList.toggle('paused',!enabled);
     spin.title=enabled?'Pause record':'Spin record';
     spin.setAttribute('aria-label',spin.title);
+    spin.title+=' · Drag to scratch';
     moon.redraw();
   }
-  spin.onclick=()=>setSpin(!moon.spin);
+  spin.onclick=e=>{
+    if(e.detail&&suppressClick){suppressClick=false;return}
+    setSpin(!moon.spin);
+    soundFX(moon.spin?'spin':'pause');
+  };
   setSpin(moon.spin);
   sizeScene();
   new ResizeObserver(sizeScene).observe(scene);

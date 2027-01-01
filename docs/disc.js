@@ -59,7 +59,7 @@ function selectCut(i,scroll=false){
   drawDisc();
 }
 function inspect(e){
-  if(source.hidden||!rows.length)return;
+  if(source.hidden||!rows.length||(e.type==='pointermove'&&e.buttons))return;
   const pos=record.parentElement.getBoundingClientRect();
   const radius=Math.hypot((e.clientX-pos.left)/pos.width-.5,(e.clientY-pos.top)/pos.height-.5)*1120;
   selectCut(Math.floor((522-radius)*rows.length/338),true);

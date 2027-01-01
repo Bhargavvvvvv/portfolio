@@ -18,7 +18,10 @@ const projects = {
   'support-pack': { url: 'https://github.com/Bhargavvvvvv/support-pack', gestures: ['open-folder', 'peek'] }
 };
 const fileForPath = path => !path || path.endsWith('/') ? path + 'index.html' : path;
+const sounds = ['bell', 'drop', 'flip', 'groove', 'lake', 'lift', 'needle', 'scratch', 'slip', 'tail', 'tick', 'turn']
+  .map(name => 'sounds/' + name + '.mp3');
 const inventory = [
+  'worlds.js', 'cities.webp', 'sound.js', ...sounds,
   '404.html', 'Bhargav-Joshi.pdf', 'studio.css', 'page.js', 'record.js', 'backdrop.js', 'shore.js',
   'lake.webp', 'lake-phone.webp', 'eras-preview.webp', 'eras-small.webp', 'alpenglow-small.webp', 'sky-and-sail-small.webp',
   'disc.js', 'pressing.json', 'eras.webp', 'alpenglow.webp', 'sky-and-sail.webp',
@@ -41,7 +44,7 @@ assert.deepEqual(files.filter(f => !f.isDirectory()).map(f =>
   ((f.parentPath ?? f.path) + '/' + f.name).replace(/^docs\//, '')
 ).sort(), [...inventory].sort(), 'unexpected Pages artifact contents');
 
-const mime = { json: 'application/json', webp: 'image/webp', woff2: 'font/woff2', html: 'text/html', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', png: 'image/png', pdf: 'application/pdf' };
+const mime = { mp3: 'audio/mpeg', json: 'application/json', webp: 'image/webp', woff2: 'font/woff2', html: 'text/html', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', png: 'image/png', pdf: 'application/pdf' };
 const server = createServer(async (req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname;
   const name = fileForPath(path.replace(/^\/portfolio\//, ''));
@@ -154,6 +157,28 @@ async function checkCatalog(page, width) {
   ]);
   assert.equal(await contacts.locator('canvas[aria-hidden=true]').count(), 3);
   for (const link of await contacts.all()) await link.click({ trial: true });
+  await page.locator('.little-record').click();
+  assert(await page.locator('#postcard').isVisible());
+  await page.locator('.turn-back').click();
+  await page.locator('#postcard').waitFor({ state: 'hidden' });
+  if (width === 390) {
+    await page.locator('.index-toggle').click();
+    assert.equal(await page.locator('#era-index button:visible').count(), 6);
+    await page.keyboard.press('Escape');
+    assert(await page.locator('#era-index').isHidden());
+  }
+  const sound = page.locator('#sound-switch');
+  assert.equal(await sound.getAttribute('aria-pressed'), 'false');
+  const loadedSounds = () => page.evaluate(() => performance.getEntriesByType('resource')
+    .map(r => r.name).filter(url => url.includes('/sounds/')).sort());
+  assert.deepEqual(await loadedSounds(), []);
+  await sound.click();
+  await page.waitForFunction(count =>
+    performance.getEntriesByType('resource').filter(r => r.name.includes('/sounds/')).length >= count, sounds.length);
+  assert.deepEqual(await loadedSounds(), sounds.map(name => base + name));
+  assert.equal(await sound.getAttribute('aria-pressed'), 'true');
+  await sound.click();
+  assert.equal(await sound.getAttribute('aria-pressed'), 'false');
   const motion = page.locator('#harbour-motion');
   await motion.click();
   assert.equal(await motion.getAttribute('aria-label'), 'Play lake animation');
@@ -176,7 +201,9 @@ async function checkCatalog(page, width) {
   const projects = page.locator('.choices button');
   assert.equal(await projects.count(), 5);
   for (let i=0; i<5; i++) {
+    if (width === 390) await page.locator('.track-toggle').click();
     await projects.nth(i).click();
+    assert.equal(await projects.nth(i).getAttribute('aria-pressed'), 'true');
     assert(await page.locator('#app-' + i).isVisible());
     if (i < 2) {
       await page.locator('#app-' + i + ' .run button').click();
@@ -190,6 +217,10 @@ async function checkCatalog(page, width) {
       await preview.evaluate(img => img.decode());
     }
   }
+  await page.locator('.next-track').click();
+  assert.equal(await projects.first().getAttribute('aria-pressed'), 'true');
+  await page.locator('.prev-track').click();
+  assert.equal(await projects.last().getAttribute('aria-pressed'), 'true');
   await page.keyboard.press('Escape');
   await page.locator('#story:not([inert]) .intro').waitFor();
   assert.equal(await page.locator('.release[aria-pressed=true]').count(), 0);

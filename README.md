@@ -4,9 +4,11 @@ A static portfolio. Preview with `python3 -m http.server 8000 --directory docs` 
 
 ## This is me compiling
 
-The homepage in `docs/index.html` presents six chapters as a record collection. Pick a sleeve to move its record to the moon. Switch records with the arrow keys or return to the introduction with Escape. `page.js` controls the chapters and `record.js` coordinates the sleeve animation with the sky and water in `backdrop.js` and `shore.js`. The homepage fonts and licenses are in `docs/lib/`.
+The homepage in `docs/index.html` presents six chapters as a record collection. Pick a sleeve to send its record to the sun. When switching eras, both records move together while the landscape in `worlds.js` fades between scenes. Switch records with the arrow keys or return to the introduction with Escape. `page.js` controls the chapters and `record.js` coordinates the sleeve animation with the sky and water in `backdrop.js` and `shore.js`. On phones, tap the catalog heading for the full list of eras. The projects shortcut opens a five-track collection with previous and next controls. The homepage fonts and licenses are in `docs/lib/`.
 
 `disc.js` draws a groove per merged pull request and runs the interactive project samples locally. The résumé, GitHub and email links sit over the water beside the catalog on desktop and above it on smaller screens. The lake control pauses the reflections, which also stay still when reduced motion is enabled.
+
+The speaker starts muted. Enabling sound loads the local MP3s from `docs/sounds/` and starts the lake ambience. `sound.js` uses Web Audio to play short cues for the records, water and hidden interactions. Hiding the tab stops playback. Sound and lake motion have separate controls.
 
 Replace both `docs/Bhargav-Joshi.pdf` and `docs/assets/Resume_Bhargav.pdf` when updating the résumé. The second path keeps previously shared links working.
 

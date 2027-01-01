@@ -1,3 +1,4 @@
+import {createWorlds} from './worlds.js?v=3';
 // The stage, record and controls all use this same waterline.
 const W = 1536, bank = 578;
 const {sin, cos, PI} = Math;
@@ -102,29 +103,41 @@ function reeds(random) {
   return ctx.canvas;
 }
 
-// Keep some of the paint's native colour even in a strongly coloured era.
-// The lookup and readback happen only when selecting a different sleeve.
-function tinted(image, palette, strength) {
-  const ctx = surface(image.width, image.height);
-  ctx.drawImage(image, 0, 0);
-  const copy = ctx.getImageData(0,0,image.width,image.height);
-  const data = copy.data;
-  const ramp = palette.map(hex => [1,3,5].map(i => parseInt(hex.slice(i,i+2),16)));
-  const table = Array.from({length:256}, (_, value) => {
-    const u = Math.max(0, (value-13)/242) * (ramp.length-1);
-    const i = Math.min(Math.floor(u),ramp.length-2);
-    return ramp[i].map((v,n) => strength*(v+(ramp[i+1][n]-v)*(u-i)));
-  });
-  for (let i=0; i<data.length; i+=4) {
-    if (!data[i+3]) continue;
-    const tone = table[(data[i]*3+data[i+1]*4+data[i+2]) >> 3];
-    for(let n=0;n<3;n++)data[i+n]=tone[n]+(1-strength)*data[i+n];
+// Read each painted asset once, before the first interaction. A tiny
+// brightness table then recolours a prepared sheet without a GPU readback.
+function tinted(image,strength){
+  const w=image.width,h=image.height;
+  const source=image.getContext('2d').getImageData(0,0,w,h).data;
+  const level=new Uint8Array(w*h);
+  for(let i=0,k=0;i<source.length;i+=4,k++){
+    level[k]=(source[i]*3+source[i+1]*4+source[i+2])>>3;
   }
-  ctx.putImageData(copy,0,0);
-  return ctx.canvas;
+  return palette=>{
+    const ctx=surface(w,h);
+    const copy=ctx.createImageData(w,h), data=copy.data;
+    const ramp=palette.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)));
+    const table=new Float32Array(768);
+    for(let i=0;i<256;i++){
+      const u=Math.max(0,(i-13)/242)*(ramp.length-1);
+      const n=Math.min(Math.floor(u),ramp.length-2);
+      for(let j=0;j<3;j++)table[i*3+j]=strength*(ramp[n][j]+(ramp[n+1][j]-ramp[n][j])*(u-n));
+    }
+    const original=1-strength;
+    for(let i=0,k=0;i<data.length;i+=4,k++){
+      if(!source[i+3])continue;
+      const tone=level[k]*3;
+      data[i]=table[tone]+original*source[i];
+      data[i+1]=table[tone+1]+original*source[i+1];
+      data[i+2]=table[tone+2]+original*source[i+2];
+      data[i+3]=source[i+3];
+    }
+    ctx.putImageData(copy,0,0);
+    return ctx.canvas;
+  };
 }
 
 export function createShore(g, range, weather, moon) {
+  const worlds=createWorlds(g,moon);
   let seed = 1989;
   const random = () => (seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296;
   const paper=grain(random);
@@ -144,37 +157,66 @@ export function createShore(g, range, weather, moon) {
   const reflection=surface(W,268);
   upperSky(random,weather);
   const grasses=[reeds(random),reeds(random)];
-  const blend=surface(paint.peaks.width,paint.peaks.height);
-  let prev=paint, next=paint, colors=moon.colors;
-
-  function changeLight(era, palette) {
-    if(moon.light===1)prev=next;
-    if(!era){next=paint; return}
+  // Keep the most recent tinted assets hot without retaining six large
+  // copies of the mountain sheet on a phone.
+  const peaks=tinted(paint.peaks,.65), clouds=tinted(paint.bank,.84), wisp=tinted(paint.wisp,.82);
+  const editions=new Map();
+  function edition(era, palette){
+    if(!era)return paint;
+    if(editions.has(era))return editions.get(era);
     const tones=palette.slice();
-    if(era==='corporate')tones[3]='#d3cfc5';
-    next={
-      peaks:tinted(paint.peaks,tones,.65),
-      bank:tinted(paint.bank,tones,.84),
-      wisp:tinted(paint.wisp,tones,.82)
+    if(era==='corporate')tones[3]='#abc5d4';
+    if(era==='northern-lights')tones[3]='#cdeaf4';
+    if(era==='midnights')tones[3]='#5977bc';
+    const art={
+      peaks:peaks(tones),bank:clouds(tones),wisp:wisp(tones)
     };
+    if(editions.size===3)editions.delete(editions.keys().next().value);
+    editions.set(era,art);
+    return art;
   }
-  function layer(key,x,y,w,h) {
-    const mix=moon.light;
-    if(mix===1 || mix===0 || prev===next){
-      g.drawImage(mix===1?next[key]:prev[key],x,y,w,h);
-      return;
+
+  // Blend the three strips of paint, never a screenshot of the scene.
+  // That keeps the one live sun, the vinyl and its reflection independent
+  // of the change in light, even if a new sleeve interrupts a long fade.
+  const buffers={}, mixed={};
+  for(const [key,asset] of Object.entries(paint)){
+    buffers[key]=surface(asset.width,asset.height);
+  }
+  let colors=moon.colors, from=paint, to=paint, art=paint;
+  function changeLight(era,palette){
+    if(art===mixed){
+      // These blended textures are about to be reused. Save only their
+      // current colors, with no sun, record or moving objects baked in.
+      from={};
+      for(const [key,asset] of Object.entries(art)){
+        const copy=surface(asset.width,asset.height);
+        copy.drawImage(asset,0,0);
+        from[key]=copy.canvas;
+      }
+    }else from=art;
+    art=from;
+    to=edition(era,palette);
+    worlds.select(era);
+  }
+  function paintAt(t){
+    if(t===1)from=to;
+    if(t===0||from===to)return from;
+    for(const [key,ctx] of Object.entries(buffers)){
+      // Add weighted, premultiplied samples once per texture so the ridges
+      // keep their exact silhouette and every passing cloud uses the same tint.
+      ctx.globalCompositeOperation='copy';
+      ctx.globalAlpha=1-t;
+      ctx.drawImage(from[key],0,0);
+      ctx.globalCompositeOperation='lighter';
+      ctx.globalAlpha=t;
+      ctx.drawImage(to[key],0,0);
+      mixed[key]=ctx.canvas;
     }
-    // Crossfade premultiplied colours in isolation to keep the silhouette
-    // opaque during the flight, even when the bright sun is behind it.
-    const {width,height}=paint[key];
-    blend.clearRect(0,0,width,height);
-    blend.globalCompositeOperation='source-over';
-    blend.globalAlpha=1-mix;
-    blend.drawImage(prev[key],0,0);
-    blend.globalCompositeOperation='lighter';
-    blend.globalAlpha=mix;
-    blend.drawImage(next[key],0,0);
-    g.drawImage(blend.canvas,0,0,width,height,x,y,w,h);
+    return mixed;
+  }
+  function layer(key,x,y,w,h){
+    g.drawImage(art[key],x,y,w,h);
   }
 
   function sunset(t,pan,close) {
@@ -206,6 +248,7 @@ export function createShore(g, range, weather, moon) {
     g.fillStyle=glow;
     g.fillRect(-3*r,-3*r,6*r,6*r);
     g.restore();
+    worlds.sky(t,pan,close);
     // The denser banks pass behind the label. Only thin strands cross it.
     cloud('bank',-236,302,780,114,3.8,.14,t,pan,close);
     cloud('wisp',1099,259,807,35,3.2,.12,t,pan,close);
@@ -226,6 +269,14 @@ export function createShore(g, range, weather, moon) {
       g.globalAlpha=moon.opacity;
       g.rotate(moon.rotation);
       g.drawImage(moon.disc,-r,-r,r*2,r*2);
+      if(moon.reveal){
+        // Wipe along the grooves from the outer rim to the paper label.
+        const edge=r*(.34+.66*(1-moon.reveal.age)**1.5);
+        g.beginPath();g.arc(0,0,edge,0,tau);
+        g.strokeStyle='#fff4c4bf';g.lineWidth=3;g.stroke();
+        g.clip();
+        g.drawImage(moon.reveal.before,-r,-r,r*2,r*2);
+      }
     }
     g.restore();
     cloud('wisp',114,431,680,27,3.8,.39,t,pan,close);
@@ -272,7 +323,15 @@ export function createShore(g, range, weather, moon) {
       light.addColorStop(0,'#ffecad');
       light.addColorStop(.28,'#ffb156ad');
       light.addColorStop(1,'#ff842600');
-      g.globalAlpha=.53+.08*sin(t*2.7+x)+.06*cos(t*4.6-x);
+      const midnight=worlds.weight('midnights');
+      g.globalAlpha=Math.min(1,.53+.19*midnight+.08*sin(t*2.7+x)+.06*cos(t*4.6-x));
+      if(midnight){
+        g.save();
+        g.globalAlpha*=midnight*.36;
+        g.translate(x,y);g.scale(1.75,1.7);g.translate(-x,-y);
+        g.fillStyle=light;
+        g.fillRect(x-43,y-43,86,86);g.restore();
+      }
       g.fillStyle=light;
       g.fillRect(x-43,y-43,86,86);
     }
@@ -331,7 +390,7 @@ export function createShore(g, range, weather, moon) {
     }
     g.globalAlpha=1;
   }
-  function sailboat(x,y,scale,heading,t) {
+  function sailboat(x,y,scale,heading,t,opacity=1) {
     g.save();
     g.translate(x,y);
     g.scale(scale,scale);
@@ -339,17 +398,18 @@ export function createShore(g, range, weather, moon) {
     g.scale(heading<0?-1:1,1);
     // The reflection follows the same tack as the sail.
     for(let i=0;i<32;i++){
-      g.globalAlpha=.57*(1-i/32);
+      g.globalAlpha=opacity*.57*(1-i/32);
       const skew=(2+i*.42)*sin(t*1.95+i*2.27);
       g.drawImage(boat,0,251-i*7,boat.width,7,skew-w/2,1+i*1.88,w,2);
     }
-    g.globalAlpha=1;
+    g.globalAlpha=opacity;
     g.rotate(.028*sin(t*2.35-.8)+.014*cos(t*1.53));
     g.drawImage(boat,-w/2,-80,w,81);
     g.restore();
   }
 
   function foreground(time,pan,close) {
+    worlds.weather(time,close);
     for(let i=0;i<2;i++){
       const side=i?-1:1;
       const wind=.028*sin(time*.8+i)+.015*cos(time*1.23+i);
@@ -362,10 +422,13 @@ export function createShore(g, range, weather, moon) {
   }
   function render(time,pan,close) {
     colors=moon.colors;
-    if(moon.light===1)prev=next;
+    art=paintAt(moon.light);
+    worlds.update();
     sunset(time,pan,close);
     mountains(time,pan,close);
+    worlds.shore(time,pan,close);
     lake(time);
+    worlds.fleet(time,sailboat);
   }
   return {render,changeLight,sailboat,foreground};
 }
